@@ -1,8 +1,8 @@
+import { ConfirmSubmit } from "@/components/submit-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DataForm } from "@/components/data-form";
 import { ProgressBar } from "@/components/progress-bar";
-import { Button } from "@/components/ui/button";
 import { sumBetween } from "@/domain/budgets";
 import { formatDate } from "@/domain/dates";
 import { formatMoney } from "@/domain/money";
@@ -82,9 +82,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
         <DataForm key={budget.id} action={saveBudget.bind(null, budget.id)} fields={budgetFields(categories, settings.baseCurrency, today, budget)} submitLabel="Save budget" />
       </section>
       <form action={removeBudget.bind(null, budget.id)}>
-        <Button type="submit" variant="outline" className="text-destructive">
-          Delete budget
-        </Button>
+        <ConfirmSubmit confirm="Press again to delete this budget">Delete budget</ConfirmSubmit>
         <p className="text-muted-foreground mt-2 text-sm">Your transactions are not affected.</p>
       </form>
     </div>

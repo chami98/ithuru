@@ -49,7 +49,7 @@ export function DeleteAccount({ email }: { email: string }) {
           Error: {error}
         </p>
       )}
-      <Button type="submit" variant="outline" className="justify-self-start" disabled={pending}>
+      <Button type="submit" variant="outline" className="justify-self-start" loading={pending}>
         Delete everything
       </Button>
     </form>

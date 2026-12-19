@@ -35,7 +35,7 @@ export default async function GoalsPage() {
             const money = (minor: bigint) => formatMoney({ minor, currency: g.currency });
             return (
               <li key={g.id}>
-                <Link href={`/goals/${g.id}`} className="bg-card focus-visible:ring-ring grid gap-2 rounded-xl border p-4 outline-none focus-visible:ring-2">
+                <Link href={`/goals/${g.id}`} className="bg-card lift focus-visible:ring-ring grid gap-2 rounded-xl border p-4 outline-none focus-visible:ring-2">
                   <span className="flex flex-wrap justify-between gap-2">
                     <span className="font-medium">{g.name}</span>
                     <span className="amount">

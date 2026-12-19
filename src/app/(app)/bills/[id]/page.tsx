@@ -1,7 +1,7 @@
+import { ConfirmSubmit } from "@/components/submit-button";
 import { PageHeader } from "@/components/page-header";
 import { notFound } from "next/navigation";
 import { DataForm } from "@/components/data-form";
-import { Button } from "@/components/ui/button";
 import { requireUser } from "@/server/session";
 import { removeRule, saveRule } from "../../plan-actions";
 import { ruleFields } from "../fields";
@@ -19,9 +19,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
       <PageHeader title={rule.name} back={{ href: "/bills", label: "All bills" }} />
       <DataForm action={saveRule.bind(null, rule.id)} fields={ruleFields(accounts, categories, today, rule)} submitLabel="Save changes" />
       <form action={removeRule.bind(null, rule.id)}>
-        <Button type="submit" variant="outline" className="text-destructive">
-          Delete recurring item
-        </Button>
+        <ConfirmSubmit confirm="Press again to delete this item">Delete recurring item</ConfirmSubmit>
         <p className="text-muted-foreground mt-2 text-sm">Payments already recorded are kept.</p>
       </form>
     </div>

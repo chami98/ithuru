@@ -10,6 +10,7 @@ import { InvalidTransactionError } from "@/domain/transaction";
 import { fieldErrors, type FormState } from "@/lib/forms";
 import { OverlappingBudgetError } from "@/server/repos/budgets";
 import { NotFoundError } from "@/server/repos/context";
+import { flash } from "@/server/flash";
 import { requireUser } from "@/server/session";
 import { loadSuggestions } from "@/server/subscriptions";
 
@@ -75,6 +76,7 @@ export async function saveBudget(id: string | null, _: FormState, data: FormData
   });
   if (failed) return failed;
   refresh();
+  await flash(id ? "Budget updated" : "Budget created");
   redirect("/budgets");
 }
 
@@ -82,6 +84,7 @@ export async function removeBudget(id: string) {
   const { repos } = await requireUser();
   await repos.budgets.remove(z.uuid().parse(id));
   refresh();
+  await flash("Budget deleted");
   redirect("/budgets");
 }
 
@@ -102,6 +105,7 @@ export async function saveGoal(id: string | null, _: FormState, data: FormData):
   });
   if (failed) return failed;
   refresh();
+  await flash(id ? "Goal updated" : "Goal created");
   redirect(`/goals/${saved}`);
 }
 
@@ -125,12 +129,14 @@ export async function removeContribution(id: string) {
   const { repos } = await requireUser();
   await repos.goals.removeContribution(z.uuid().parse(id));
   refresh();
+  await flash("Amount removed");
 }
 
 export async function removeGoal(id: string) {
   const { repos } = await requireUser();
   await repos.goals.remove(z.uuid().parse(id));
   refresh();
+  await flash("Goal deleted");
   redirect("/goals");
 }
 
@@ -180,6 +186,7 @@ export async function saveRule(id: string | null, _: FormState, data: FormData):
   });
   if (failed) return failed;
   refresh();
+  await flash(id ? "Recurring item updated" : "Recurring item added");
   redirect("/bills");
 }
 
@@ -187,6 +194,7 @@ export async function removeRule(id: string) {
   const { repos } = await requireUser();
   await repos.recurring.remove(z.uuid().parse(id));
   refresh();
+  await flash("Recurring item deleted");
   redirect("/bills");
 }
 
@@ -194,12 +202,14 @@ export async function payBill(occurrenceId: string) {
   const { repos, today } = await requireUser();
   await repos.recurring.pay(z.uuid().parse(occurrenceId), today);
   refresh();
+  await flash("Recorded");
 }
 
 export async function skipBill(occurrenceId: string, skipped: boolean) {
   const { repos } = await requireUser();
   await repos.recurring.setSkipped(z.uuid().parse(occurrenceId), skipped);
   refresh();
+  await flash(skipped ? "Skipped" : "Restored");
 }
 
 export async function acceptSuggestion(key: string) {

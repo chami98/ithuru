@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Field } from "@/components/field";
+import { MoneyInput } from "@/components/money-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -33,6 +34,18 @@ export function AccountForm({
   const [type, setType] = useState<AccountType>((initial.type as AccountType) ?? "bank");
   const [include, setInclude] = useState(initial.includeInSafe ? initial.includeInSafe === "on" : defaultIncludeInSafe(type));
 
+  const [currency, setCurrency] = useState(values.currency ?? "LKR");
+  const money = (name: string, placeholder?: string) => (
+    <MoneyInput
+      id={name}
+      name={name}
+      currency={currency}
+      placeholder={placeholder}
+      defaultValue={values[name] ?? ""}
+      aria-invalid={Boolean(errors[name])}
+      aria-describedby={errors[name] ? `${name}-error` : undefined}
+    />
+  );
   const text = (name: string, extra?: React.ComponentProps<typeof Input>) => (
     <Input
       id={name}
@@ -72,7 +85,7 @@ export function AccountForm({
             </NativeSelect>
           </Field>
           <Field label="Currency" name="currency">
-            <NativeSelect key={values.currency} id="currency" name="currency" defaultValue={values.currency} className="w-full">
+            <NativeSelect key={values.currency} id="currency" name="currency" defaultValue={values.currency} className="w-full" onChange={(e) => setCurrency(e.target.value)}>
               {CURRENCY_CODES.map((c) => (
                 <NativeSelectOption key={c} value={c}>
                   {c}
@@ -85,7 +98,7 @@ export function AccountForm({
             name="openingBalance"
             error={errors.openingBalance}
           >
-            {text("openingBalance", { inputMode: "decimal", placeholder: "0.00" })}
+            {money("openingBalance", "0.00")}
           </Field>
         </>
       )}
@@ -93,7 +106,7 @@ export function AccountForm({
       {type === "credit_card" && (
         <>
           <Field label="Credit limit (optional)" name="creditLimit" error={errors.creditLimit}>
-            {text("creditLimit", { inputMode: "decimal" })}
+            {money("creditLimit")}
           </Field>
           <Field label="Statement day (optional)" name="statementDay" error={errors.statementDay}>
             {text("statementDay", { inputMode: "numeric" })}
@@ -122,7 +135,7 @@ export function AccountForm({
       </label>
 
       <div className="flex items-center gap-3">
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" loading={pending}>
           {pending ? "Saving…" : submitLabel}
         </Button>
         <p role="status" className="text-muted-foreground text-sm">

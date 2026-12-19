@@ -1,3 +1,4 @@
+import { ConfirmSubmit } from "@/components/submit-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DataForm } from "@/components/data-form";
@@ -55,7 +56,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
           action={contribute.bind(null, goal.id)}
           submitLabel="Add contribution"
           fields={[
-            { name: "amount", label: "Amount", type: "amount", required: true, hint: "Use a minus sign to take money back out." },
+            { name: "amount", label: "Amount", type: "amount", currency: goal.currency, required: true, hint: "Use a minus sign to take money back out." },
             { name: "date", label: "Date", type: "date", value: today },
             {
               name: "fromAccountId",
@@ -104,9 +105,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
         <DataForm action={saveGoal.bind(null, goal.id)} fields={goalFields(accounts, settings.baseCurrency, goal)} submitLabel="Save goal" />
       </section>
       <form action={removeGoal.bind(null, goal.id)}>
-        <Button type="submit" variant="outline" className="text-destructive">
-          Delete goal
-        </Button>
+        <ConfirmSubmit confirm="Press again to delete this goal">Delete goal</ConfirmSubmit>
         <p className="text-muted-foreground mt-2 text-sm">Transfers already made stay in your transactions.</p>
       </form>
     </div>

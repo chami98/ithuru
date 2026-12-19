@@ -54,3 +54,6 @@ export function formatMoney({ minor, currency }: Money): string {
   const magnitude = toDecimalString(minor < 0n ? -minor : minor, currency);
   return `${minor < 0n ? "−" : ""}${SYMBOLS[currency] ?? currency} ${format.format(magnitude as unknown as number)}`;
 }
+
+/** The mark that goes in front of an amount. */
+export const currencySymbol = (currency: string) => (SYMBOLS as Record<string, string>)[currency] ?? currency;

@@ -62,7 +62,7 @@ export function Importer({ accounts }: { accounts: { id: string; name: string }[
               </Button>
               <Button
                 variant="outline"
-                disabled={pending}
+                loading={pending}
                 onClick={() =>
                   start(async () => {
                     await undoImport(done.batchId);
@@ -113,7 +113,7 @@ export function Importer({ accounts }: { accounts: { id: string; name: string }[
           CSV or Excel file
           <Input name="file" type="file" accept=".csv,.tsv,.txt,.xlsx" required />
         </label>
-        <Button type="submit" className="justify-self-start" disabled={pending}>
+        <Button type="submit" className="justify-self-start" loading={pending}>
           Read file
         </Button>
       </form>
@@ -177,7 +177,7 @@ export function Importer({ accounts }: { accounts: { id: string; name: string }[
           </div>
           <Button
             className="justify-self-start"
-            disabled={pending}
+            loading={pending}
             onClick={() =>
               start(async () => {
                 const result = await previewImport(accountId, file.rows, file.mapping);

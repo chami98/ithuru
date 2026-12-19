@@ -1,5 +1,6 @@
 "use client";
 
+import { MoneyInput } from "@/components/money-input";
 import { useState } from "react";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ export function TransactionForm({
       </fieldset>
 
       <Field label="Amount" name="amount" error={errors.amount}>
-        <Input id="amount" name="amount" inputMode="decimal" defaultValue={initial.amount} required className="h-12 text-lg" />
+        <MoneyInput id="amount" name="amount" currency={currency(accountId) ?? "LKR"} defaultValue={initial.amount} required className="h-12 text-lg" />
       </Field>
       <Field label={kind === "transfer" ? "From account" : "Account"} name="accountId" error={errors.accountId}>
         {accountSelect("accountId", accountId, setAccountId)}
@@ -93,7 +94,7 @@ export function TransactionForm({
       )}
       {crossCurrency && (
         <Field label={`Amount received (${currency(toAccountId)})`} name="toAmount" error={errors.toAmount}>
-          <Input id="toAmount" name="toAmount" inputMode="decimal" defaultValue={initial.toAmount} />
+          <MoneyInput id="toAmount" name="toAmount" currency={currency(toAccountId)} defaultValue={initial.toAmount} />
         </Field>
       )}
       <Field label="Date" name="date" error={errors.date}>
@@ -183,7 +184,7 @@ export function TransactionForm({
           Error: {errors.form}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" loading={pending}>
         {pending ? "Saving…" : submitLabel}
       </Button>
     </form>

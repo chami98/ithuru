@@ -36,7 +36,7 @@ export function ruleFields(accounts: { id: string; name: string; currency: strin
         { value: "transfer", label: "Transfer" },
       ],
     },
-    { name: "amount", label: "Amount", type: "amount", value: r && currency ? toDecimalString(r.amountMinor, currency) : "", required: true },
+    { name: "amount", label: "Amount", type: "amount", currencyFrom: { field: "accountId", map: Object.fromEntries(accounts.map((a) => [a.id, a.currency])) }, value: r && currency ? toDecimalString(r.amountMinor, currency) : "", required: true },
     { name: "accountId", label: "Account", type: "select", value: r?.accountId, options: accountOptions },
     { name: "toAccountId", label: "To account", type: "select", value: r?.toAccountId ?? "", options: [{ value: "", label: "Choose…" }, ...accountOptions], when: { field: "kind", in: ["transfer"] } },
     { name: "expenseCategory", label: "Category", type: "select", value: r?.kind === "expense" ? (r.categoryId ?? "") : "", options: categoryOptions("expense"), when: { field: "kind", in: ["expense"] } },

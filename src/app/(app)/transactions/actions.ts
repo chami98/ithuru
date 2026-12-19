@@ -8,6 +8,7 @@ import { parseAmount } from "@/domain/money";
 import { InvalidTransactionError, transactionSchema, type TransactionInput } from "@/domain/transaction";
 import { fieldErrors, type FormState } from "@/lib/forms";
 import { NotFoundError } from "@/server/repos/context";
+import { flash } from "@/server/flash";
 import { requireUser } from "@/server/session";
 import { sniffMime, storage } from "@/server/storage";
 
@@ -71,6 +72,7 @@ export async function saveTransaction(id: string | null, _: FormState, data: For
     await repos.transactions.addReceipt(savedId, { id: receiptId, mime: receipt.mime, size: receipt.bytes.length });
   }
   refresh();
+  await flash(id ? "Transaction updated" : "Transaction added");
   redirect("/transactions");
 }
 

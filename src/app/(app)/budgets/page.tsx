@@ -34,7 +34,7 @@ export default async function BudgetsPage() {
             const money = (minor: bigint) => formatMoney({ minor, currency: budget.currency });
             return (
               <li key={budget.id}>
-                <Link href={`/budgets/${budget.id}`} className="bg-card focus-visible:ring-ring grid gap-2 rounded-xl border p-4 outline-none focus-visible:ring-2">
+                <Link href={`/budgets/${budget.id}`} className="bg-card lift focus-visible:ring-ring grid gap-2 rounded-xl border p-4 outline-none focus-visible:ring-2">
                   <span className="flex flex-wrap justify-between gap-2">
                     <span className="font-medium">{budget.name}</span>
                     <span className="amount">

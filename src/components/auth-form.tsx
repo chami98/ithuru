@@ -108,12 +108,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </p>
         )}
         {message && <p role="status">{message}</p>}
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" loading={pending}>
           {pending ? "Please wait…" : COPY[mode].submit}
         </Button>
       </form>
       {mode !== "forgot" && (
-        <Button variant="outline" size="lg" disabled={pending} onClick={() => enter(async () => (await googlePopup()).user)}>
+        <Button variant="outline" size="lg" loading={pending} onClick={() => enter(async () => (await googlePopup()).user)}>
           Sign in with Google
         </Button>
       )}

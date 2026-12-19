@@ -11,9 +11,9 @@ export function DeleteButton({ id }: { id: string }) {
   const [pending, start] = useTransition();
   return (
     <Button
-      variant="outline"
-      className="text-destructive justify-self-start"
-      disabled={pending}
+      variant="destructive"
+      className="justify-self-start"
+      loading={pending}
       onClick={() =>
         start(async () => {
           await removeTransactions([id]);

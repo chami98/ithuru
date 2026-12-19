@@ -51,7 +51,7 @@ export function SettingsForm({
         <Input id="monthStartDay" name="monthStartDay" inputMode="numeric" defaultValue={values.monthStartDay} />
       </Field>
       <div className="flex items-center gap-3">
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" loading={pending}>
           {pending ? "Saving…" : submitLabel}
         </Button>
         <p role="status" className="text-muted-foreground text-sm">

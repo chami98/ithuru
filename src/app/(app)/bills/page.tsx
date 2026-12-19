@@ -2,6 +2,7 @@ import { CalendarDays } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/domain/dates";
 import { formatMoney } from "@/domain/money";
@@ -63,14 +64,14 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
                   </span>
                 </span>
                 <form action={acceptSuggestion.bind(null, s.key)}>
-                  <Button type="submit" size="sm">
+                  <SubmitButton size="sm">
                     Add as recurring
-                  </Button>
+                  </SubmitButton>
                 </form>
                 <form action={dismissSuggestion.bind(null, s.key)}>
-                  <Button type="submit" size="sm" variant="ghost">
+                  <SubmitButton size="sm" variant="ghost">
                     Not one
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
@@ -102,14 +103,14 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
                       {formatMoney({ minor: o.amountMinor, currency: o.currency })}
                     </span>
                     <form action={payBill.bind(null, o.id)}>
-                      <Button type="submit" size="sm" aria-label={`Record ${o.name} due ${formatDate(o.dueDate)}`}>
+                      <SubmitButton size="sm" aria-label={`Record ${o.name} due ${formatDate(o.dueDate)}`}>
                         {o.kind === "income" ? "Received" : "Paid"}
-                      </Button>
+                      </SubmitButton>
                     </form>
                     <form action={skipBill.bind(null, o.id, true)}>
-                      <Button type="submit" size="sm" variant="ghost" aria-label={`Skip ${o.name} due ${formatDate(o.dueDate)}`}>
+                      <SubmitButton size="sm" variant="ghost" aria-label={`Skip ${o.name} due ${formatDate(o.dueDate)}`}>
                         Skip
-                      </Button>
+                      </SubmitButton>
                     </form>
                   </li>
                 ))}

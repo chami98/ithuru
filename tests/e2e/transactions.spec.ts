@@ -31,6 +31,19 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
   await expect(page.getByText("Added Rs 450.00")).toBeVisible();
   await expect(page.getByRole("link", { name: /Food › Lunch|Lunch/ })).toBeVisible();
 
+  // Fill in by hand, keep the sheet open, then leave with Escape.
+  await page.locator("body").press("n");
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Amount", { exact: true }).fill("75");
+  await sheet.getByRole("button", { name: "Save & add another" }).click();
+  await expect(page.getByText("Added Rs 75.00")).toBeVisible();
+  await expect(field).toBeFocused();
+  await expect(sheet.getByLabel("Amount", { exact: true })).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await page.locator("[data-sonner-toast]").filter({ hasText: "Added Rs 75.00" }).getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("link", { name: /Rs 75.00/ })).toHaveCount(0);
+
   await page.getByRole("link", { name: "New transaction" }).click();
   await page.getByLabel("Amount", { exact: true }).fill("1000");
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Everyday bank (LKR)" });
@@ -52,6 +65,7 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
   await page.getByLabel("Amount for part 2").fill("300");
   await checkScreen(page, "transaction-new", project);
   await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page.getByText("Transaction added")).toBeVisible();
   await expect(page.getByRole("link", { name: /Keells/ })).toBeVisible();
   await checkScreen(page, "transactions", project);
 
@@ -86,7 +100,9 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
 
   // Live search from the keyboard, then drop it again.
   await page.goto("/transactions");
+  await page.waitForLoadState("networkidle");
   await page.locator("body").press("/");
+  await expect(page.getByRole("searchbox")).toBeFocused();
   await page.keyboard.type("Keells");
   await expect(page).toHaveURL(/q=Keells/);
   await expect(page.getByRole("link", { name: /Lunch/ })).toHaveCount(0);

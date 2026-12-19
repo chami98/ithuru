@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { FlashToast } from "@/components/flash-toast";
 import { redirect } from "next/navigation";
 import { Toaster } from "sonner";
 import { Nav } from "@/components/nav";
@@ -16,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         Skip to content
       </a>
       <Nav user={{ name: user.name, email: user.email }} />
+      <FlashToast value={(await cookies()).get("ithuru_flash")?.value} />
       <QuickAdd context={context} userId={user.id} />
       <Toaster position="top-center" closeButton />
       <main id="main" className="pb-28 md:ml-(--nav-width)">

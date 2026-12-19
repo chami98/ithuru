@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Field } from "@/components/field";
+import { MoneyInput } from "@/components/money-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -17,6 +18,9 @@ export type FieldSpec = {
   value?: string;
   hint?: string;
   required?: boolean;
+  /** For amounts: the currency, or how to find it from another field. A "currency" field wins over neither. */
+  currency?: string;
+  currencyFrom?: { field: string; map: Record<string, string> };
   /** Only shown while another field holds one of these values. */
   when?: { field: string; in: string[] };
 };
@@ -99,11 +103,19 @@ export function DataForm({
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
+            ) : f.type === "amount" ? (
+              <MoneyInput
+                {...shared}
+                currency={f.currency ?? (f.currencyFrom ? f.currencyFrom.map[values[f.currencyFrom.field] ?? ""] : values.currency)}
+                required={f.required}
+                value={values[f.name]}
+                onChange={(e) => set(e.target.value)}
+              />
             ) : (
               <Input
                 {...shared}
                 type={f.type === "date" ? "date" : "text"}
-                inputMode={f.type === "amount" ? "decimal" : f.type === "number" ? "numeric" : undefined}
+                inputMode={f.type === "number" ? "numeric" : undefined}
                 required={f.required}
                 value={values[f.name]}
                 onChange={(e) => set(e.target.value)}
@@ -118,7 +130,7 @@ export function DataForm({
         </p>
       )}
       <div className="flex items-center gap-3">
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" loading={pending}>
           {pending ? "Saving…" : submitLabel}
         </Button>
         <p role="status" className="text-muted-foreground text-sm">

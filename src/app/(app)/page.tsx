@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountUp } from "@/components/count-up";
 import { HomeSection } from "@/components/home-section";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
@@ -88,7 +89,9 @@ export default async function HomePage() {
           <h2 id="safe-title" className="text-muted-foreground text-sm font-medium">
             Safe to spend today
           </h2>
-          <p className="font-display amount text-display break-words">{money(safe.todayMinor)}</p>
+          <p className="font-display amount text-display break-words">
+            <CountUp minor={safe.todayMinor.toString()} currency={safe.currency} />
+          </p>
           {safe.shortfallMinor > 0n ? (
             <p className="text-destructive font-medium">⚠ Short by {money(safe.shortfallMinor)} before {formatDate(safe.windowEnd)}</p>
           ) : safe.overTodayMinor > 0n ? (

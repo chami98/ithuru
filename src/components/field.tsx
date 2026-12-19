@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement } from "react";
 import { Label } from "@/components/ui/label";
 
 export function Field({
@@ -13,11 +14,18 @@ export function Field({
   error?: string;
   children: React.ReactNode;
 }) {
+  const describedBy = error ? `${name}-error` : hint ? `${name}-hint` : undefined;
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={name}>{label}</Label>
-      {children}
-      {hint && !error && <p className="text-muted-foreground text-sm">{hint}</p>}
+      {isValidElement<Record<string, unknown>>(children)
+        ? cloneElement(children, { "aria-describedby": describedBy, "aria-invalid": Boolean(error) })
+        : children}
+      {hint && !error && (
+        <p id={`${name}-hint`} className="text-muted-foreground text-sm">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${name}-error`} className="text-destructive text-sm" role="alert">
           Error: {error}

@@ -65,7 +65,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
       {!account.archivedAt && (
         <section className="grid gap-3">
           <h2 className="font-display text-h3">Reconcile</h2>
-          <ReconcileForm
+          <ReconcileForm currency={account.currency}
             action={reconcileAccount.bind(null, account.id)}
             liability={account.type === "credit_card" || account.type === "loan"}
           />
