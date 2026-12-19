@@ -1,3 +1,4 @@
+import { Archive, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -12,13 +13,16 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   const archived = (await searchParams).archived === "1";
   const { repos, today } = await requireUser();
   const accounts = await repos.accounts.list(today, { archived });
+  // Offer the archive only when there is something in it.
+  const hasArchived = archived || (await repos.accounts.list(today, { archived: true })).length > 0;
 
   return (
     <div className="grid gap-6">
       <PageHeader
         title={archived ? "Archived accounts" : "Accounts"}
         action={
-          !archived && (
+          !archived &&
+          accounts.length > 0 && (
             <Button asChild>
               <Link href="/accounts/new">Add account</Link>
             </Button>
@@ -27,9 +31,9 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
       />
       {accounts.length === 0 ? (
         archived ? (
-          <EmptyState title="Nothing archived" body="Archived accounts appear here." href="/accounts" action="Back to accounts" />
+          <EmptyState icon={Archive} title="Nothing archived" body="Archived accounts appear here." href="/accounts" action="Back to accounts" />
         ) : (
-          <EmptyState title="No accounts yet" body="Add cash, a bank account, a card or a loan." href="/accounts/new" action="Add an account" />
+          <EmptyState icon={Wallet} title="No accounts yet" body="Add cash, a bank account, a card or a loan." href="/accounts/new" action="Add an account" />
         )
       ) : (
         <ul className="bg-card divide-y rounded-xl border">
@@ -52,9 +56,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       )}
-      <Link href={archived ? "/accounts" : "/accounts?archived=1"} className="text-primary justify-self-start text-sm underline underline-offset-4">
-        {archived ? "Show active accounts" : "Show archived accounts"}
-      </Link>
+      {hasArchived && (
+        <Link href={archived ? "/accounts" : "/accounts?archived=1"} className="text-link justify-self-start text-sm">
+          {archived ? "Show active accounts" : "Show archived accounts"}
+        </Link>
+      )}
     </div>
   );
 }

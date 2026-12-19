@@ -1,3 +1,4 @@
+import { CalendarDays } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -40,9 +41,11 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title="Bills"
         action={
-          <Button asChild>
-            <Link href="/bills/new">New recurring</Link>
-          </Button>
+          rules.length > 0 && (
+            <Button asChild>
+              <Link href="/bills/new">New recurring</Link>
+            </Button>
+          )
         }
       />
 
@@ -76,7 +79,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
       )}
 
       {rules.length === 0 ? (
-        <EmptyState title="Nothing recurring yet" body="Add rent, internet or your salary so they can be planned for." href="/bills/new" action="Add a bill or salary" />
+        <EmptyState icon={CalendarDays} title="Nothing recurring yet" body="Add rent, internet or your salary so they can be planned for." href="/bills/new" action="Add a bill or salary" />
       ) : (
         <>
           <section className="grid gap-2">

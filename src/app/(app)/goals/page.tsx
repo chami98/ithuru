@@ -1,3 +1,4 @@
+import { Target } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -18,13 +19,15 @@ export default async function GoalsPage() {
       <PageHeader
         title="Goals"
         action={
-          <Button asChild>
-            <Link href="/goals/new">New goal</Link>
-          </Button>
+          goals.length > 0 && (
+            <Button asChild>
+              <Link href="/goals/new">New goal</Link>
+            </Button>
+          )
         }
       />
       {goals.length === 0 ? (
-        <EmptyState title="No goals yet" body="An emergency fund, a trip or a new phone: see what to save each month." href="/goals/new" action="Set a goal" />
+        <EmptyState icon={Target} title="No goals yet" body="An emergency fund, a trip or a new phone: see what to save each month." href="/goals/new" action="Set a goal" />
       ) : (
         <ul className="grid gap-3">
           {goals.map((g) => {

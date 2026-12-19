@@ -1,3 +1,4 @@
+import { ArrowLeftRight, SearchX } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -61,14 +62,19 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     </label>
   );
 
+  // Nothing recorded and nothing asked for: there is nothing to search, filter or add from the header.
+  const blank = rows.length === 0 && !query && page === 1;
+
   return (
     <div className="grid gap-5">
       <PageHeader
         title="Transactions"
         action={
-          <Button asChild>
-            <Link href="/transactions/new">New transaction</Link>
-          </Button>
+          !blank && (
+            <Button asChild>
+              <Link href="/transactions/new">New transaction</Link>
+            </Button>
+          )
         }
         menu={
           rows.length
@@ -80,7 +86,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         }
       />
 
-      <form method="get" role="search" className="grid gap-3">
+      <form method="get" role="search" className={blank ? "hidden" : "grid gap-3"}>
         <div className="flex gap-2">
           <Input name="q" type="search" aria-label="Search payee, note, category or tag" placeholder="Search" defaultValue={params.q ?? ""} />
           <Button type="submit">Search</Button>
@@ -136,9 +142,20 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       )}
       {rows.length === 0 ? (
         query ? (
-          <EmptyState title="Nothing matches" body="Try fewer filters." href="/transactions" action="Clear filters" />
+          <EmptyState icon={SearchX} title="Nothing matches" body="Try fewer filters." href="/transactions" action="Clear filters" />
         ) : (
-          <EmptyState title="No transactions yet" body="Add one here, or press N anywhere for quick add." href="/transactions/new" action="Add a transaction" />
+          <EmptyState
+            icon={ArrowLeftRight}
+            title="No transactions yet"
+            body={
+              <>
+                Record what you spend to see where it goes. <span className="pointer-coarse:hidden">Press N anywhere for quick add.</span>
+              </>
+            }
+            href="/transactions/new"
+            action="Add a transaction"
+            secondary={{ href: "/import", label: "Import from CSV" }}
+          />
         )
       ) : (
         <TransactionList rows={rows} categories={allCategories} />

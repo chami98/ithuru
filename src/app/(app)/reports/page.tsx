@@ -1,3 +1,4 @@
+import { ChartColumn } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { Chart, type ChartRow } from "@/components/charts";
@@ -126,7 +127,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </div>
 
       {lines.rows.length === 0 && moves.rows.length === 0 ? (
-        <EmptyState title="Nothing to report yet" body="Reports appear once you have added some transactions." href="/transactions/new" action="Add a transaction" />
+        <EmptyState icon={ChartColumn} secondary={{ href: "/import", label: "Import from CSV" }} title="Nothing to report yet" body="Reports appear once you have added some transactions." href="/transactions/new" action="Add a transaction" />
       ) : (
         <>
           <section className="grid gap-3">

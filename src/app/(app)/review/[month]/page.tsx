@@ -1,3 +1,4 @@
+import { ChartColumn } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -47,7 +48,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ month: 
       />
       {missing.length > 0 && <p className="text-sm font-medium">⚠ Amounts in {missing.join(", ")} are left out for lack of an exchange rate.</p>}
       {sentences.length === 0 ? (
-        <EmptyState title="Nothing recorded that month" body="Add or import transactions to get a review." href="/transactions/new" action="Add a transaction" />
+        <EmptyState icon={ChartColumn} title="Nothing recorded that month" body="Add or import transactions to get a review." href="/transactions/new" action="Add a transaction" />
       ) : (
         <ul className="bg-card divide-y rounded-xl border">
           {sentences.map((s) => {

@@ -1,3 +1,4 @@
+import { PiggyBank } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -17,13 +18,15 @@ export default async function BudgetsPage() {
       <PageHeader
         title="Budgets"
         action={
-          <Button asChild>
-            <Link href="/budgets/new">New budget</Link>
-          </Button>
+          budgets.length > 0 && (
+            <Button asChild>
+              <Link href="/budgets/new">New budget</Link>
+            </Button>
+          )
         }
       />
       {budgets.length === 0 ? (
-        <EmptyState title="No budgets yet" body="Set an amount for groceries or transport and see your pace." href="/budgets/new" action="Create a budget" />
+        <EmptyState icon={PiggyBank} title="No budgets yet" body="Set an amount for groceries or transport and see your pace." href="/budgets/new" action="Create a budget" />
       ) : (
         <ul className="grid gap-3">
           {budgets.map(({ budget, progress }) => {

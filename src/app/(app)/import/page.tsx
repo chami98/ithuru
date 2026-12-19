@@ -1,3 +1,4 @@
+import { Wallet } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -26,7 +27,7 @@ export default async function ImportPage() {
         }
       />
       {accounts.length === 0 ? (
-        <EmptyState title="Add an account first" body="Imports go into an account." href="/accounts/new" action="Add an account" />
+        <EmptyState icon={Wallet} title="Add an account first" body="Imports go into an account." href="/accounts/new" action="Add an account" />
       ) : (
         <Importer accounts={accounts.map(({ id, name }) => ({ id, name }))} />
       )}

@@ -1,3 +1,4 @@
+import { Wallet } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { v7 as uuidv7 } from "uuid";
 import { EmptyState } from "@/components/empty-state";
@@ -15,7 +16,7 @@ export default async function NewTransactionPage({ searchParams }: { searchParam
   const { repos, today } = await requireUser();
   const [options, templates, { template }] = await Promise.all([formOptions(), repos.library.templates(), searchParams]);
   if (options.accounts.length === 0) {
-    return <EmptyState title="Add an account first" body="Every transaction belongs to an account." href="/accounts/new" action="Add an account" />;
+    return <EmptyState icon={Wallet} title="Add an account first" body="Every transaction belongs to an account." href="/accounts/new" action="Add an account" />;
   }
 
   const picked = templates.find((t) => t.id === template)?.payload as Record<string, string> | undefined;

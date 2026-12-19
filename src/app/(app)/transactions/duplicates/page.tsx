@@ -1,3 +1,4 @@
+import { CopyCheck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -17,7 +18,7 @@ export default async function DuplicatesPage() {
     <div className="grid gap-5">
       <PageHeader title="Possible duplicates" back={{ href: "/transactions", label: "All transactions" }} />
       {pairs.length === 0 ? (
-        <EmptyState title="No duplicates found" body="Matching amounts in the same account within two days show up here." href="/transactions" action="Back to transactions" />
+        <EmptyState icon={CopyCheck} title="No duplicates found" body="Matching amounts in the same account within two days show up here." href="/transactions" action="Back to transactions" />
       ) : (
         pairs.slice(0, 50).map(([a, b]) => (
           <section key={`${a.id}-${b.id}`} className="bg-card grid gap-3 rounded-xl border p-4">
