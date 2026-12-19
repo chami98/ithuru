@@ -151,7 +151,7 @@ export async function writeTransaction(
   userId: string,
   id: string,
   raw: TransactionInput,
-  options: { isNew: boolean; source?: string; tokens?: string[] },
+  options: { isNew: boolean; source?: string; tokens?: string[]; importBatchId?: string },
 ) {
   const input = transactionSchema.parse(raw);
 
@@ -187,7 +187,7 @@ export async function writeTransaction(
     status: input.status,
   };
   if (options.isNew) {
-    await tx.insert(transactions).values({ id, userId, source: options.source ?? "manual", ...header });
+    await tx.insert(transactions).values({ id, userId, source: options.source ?? "manual", importBatchId: options.importBatchId, ...header });
   } else {
     await tx.update(transactions).set(header).where(and(eq(transactions.userId, userId), eq(transactions.id, id)));
     await tx.delete(entries).where(and(eq(entries.userId, userId), eq(entries.transactionId, id)));

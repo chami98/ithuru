@@ -96,6 +96,7 @@ export const transactions = pgTable(
     note: text("note").notNull().default(""),
     status: txStatus("status").notNull().default("cleared"),
     source: text("source").notNull().default("manual"),
+    importBatchId: uuid("import_batch_id"),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },

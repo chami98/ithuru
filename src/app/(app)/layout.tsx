@@ -2,24 +2,13 @@ import { redirect } from "next/navigation";
 import { Toaster } from "sonner";
 import { Nav } from "@/components/nav";
 import { QuickAdd } from "@/components/quick-add";
+import { quickContext } from "@/server/quick-context";
 import { requireUser } from "@/server/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { settings, repos, today } = await requireUser();
+  const { settings } = await requireUser();
   if (!settings.onboardedAt) redirect("/welcome");
-  const [accounts, categories, memory, lastAccountId] = await Promise.all([
-    repos.accounts.list(today),
-    repos.categories.list(),
-    repos.transactions.memory(),
-    repos.transactions.lastAccountId(),
-  ]);
-  const context = {
-    today,
-    defaultAccountId: lastAccountId,
-    accounts: accounts.map(({ id, name, aliases, currency, type }) => ({ id, name, aliases, currency, type })),
-    categories: categories.map(({ id, parentId, name, kind }) => ({ id, parentId, name, kind })),
-    memory: memory.map(({ token, categoryId, accountId, count }) => ({ token, categoryId, accountId, count })),
-  };
+  const context = await quickContext();
   return (
     <>
       <a href="#main" className="bg-card sr-only z-30 rounded p-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">

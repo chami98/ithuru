@@ -1,5 +1,6 @@
 import { parseAmount } from "./money";
 import { memoryTokens, normalizeName, addDays } from "./text";
+import { applyRules, type Rule } from "./rules";
 import { categoryLabel, type CategoryNode } from "./categories";
 
 export type QuickAccount = { id: string; name: string; aliases: string[]; currency: string; type: string };
@@ -10,6 +11,8 @@ export type QuickContext = {
   memory: Memory[];
   today: string;
   defaultAccountId: string | null;
+  /** The person's own rules, which beat anything learned. */
+  rules?: Rule[];
 };
 
 export type QuickDraft = {
@@ -121,12 +124,16 @@ export function parseQuickAdd(input: string, ctx: QuickContext): QuickDraft {
     const named = take([...words], categoryNames)?.value;
 
     const learnedNode = ctx.categories.find((c) => c.id === learned);
-    const chosen = learnedNode ?? named;
+    const rule = applyRules(rest.join(" "), kind, ctx.rules ?? [], ctx.categories);
+    if (rule?.payee) payee ||= rule.payee;
+    if (rule?.tag) tags.push(rule.tag);
+    const ruled = ctx.categories.find((c) => c.id === rule?.categoryId);
+    const chosen = ruled ?? learnedNode ?? named;
     if (chosen) {
       categoryId = chosen.id;
       if (chosen.kind === "income") kind = "income";
       else if (income) categoryId = null;
-      if (learnedNode && named?.id !== learnedNode.id) assumed.push("category");
+      if (chosen !== named) assumed.push("category");
     }
   }
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { accountsRepo } from "./accounts";
 import { budgetsRepo } from "./budgets";
+import { captureRepo } from "./capture";
 import { goalsRepo } from "./goals";
 import { recurringRepo } from "./recurring";
 import { reportsRepo } from "./reports";
@@ -16,6 +17,7 @@ export function reposFor(userId: string) {
   return {
     accounts: accountsRepo(userId),
     budgets: budgetsRepo(userId),
+    capture: captureRepo(userId),
     goals: goalsRepo(userId),
     recurring: recurringRepo(userId),
     reports: reportsRepo(userId),

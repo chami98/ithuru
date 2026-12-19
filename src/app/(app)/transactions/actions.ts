@@ -74,12 +74,12 @@ export async function saveTransaction(id: string | null, _: FormState, data: For
   redirect("/transactions");
 }
 
-export async function quickAdd(id: string, input: TransactionInput, tokens: string[]) {
+export async function quickAdd(id: string, input: TransactionInput, tokens: string[], source: "quick" | "sms" = "quick") {
   const { repos, settings, today } = await requireUser();
   try {
     await repos.transactions.create(input, {
       id: z.uuid().parse(id),
-      source: "quick",
+      source: source === "sms" ? "sms" : "quick",
       tokens: z.array(z.string().max(60)).max(8).parse(tokens),
     });
   } catch (e) {

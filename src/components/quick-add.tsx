@@ -148,7 +148,7 @@ export function QuickAdd({ context }: { context: QuickContext }) {
                           </NativeSelectOption>
                         ))}
                       </NativeSelect>
-                      {draft.assumed.includes("category") && !picked.categoryId && <span className="text-muted-foreground">From your past choices</span>}
+                      {draft.assumed.includes("category") && !picked.categoryId && <span className="text-muted-foreground">From your rules or past choices</span>}
                     </label>
                     <label className="grid gap-1 text-sm">
                       Account

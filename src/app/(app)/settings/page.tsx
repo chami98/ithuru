@@ -55,6 +55,9 @@ export default async function SettingsPage() {
       <Link href="/settings/categories" className="text-primary justify-self-start underline underline-offset-4">
         Categories, tags and templates
       </Link>
+      <Link href="/settings/rules" className="text-primary justify-self-start underline underline-offset-4">
+        Rules
+      </Link>
       <section className="grid justify-items-start gap-2">
         <p className="text-muted-foreground text-sm">Signed in as {user.email}</p>
         <SignOutButton />

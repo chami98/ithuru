@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, CalendarDays, ChartColumn, Ellipsis, House, PiggyBank, Plus, Settings, Target, Wallet } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, ChartColumn, Ellipsis, House, PiggyBank, Plus, Settings, Target, Upload, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { openQuickAdd } from "@/components/quick-add";
@@ -16,6 +16,7 @@ const DESKTOP: Item[] = [
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/bills", label: "Bills", icon: CalendarDays },
   { href: "/reports", label: "Reports", icon: ChartColumn, also: ["/review"] },
+  { href: "/import", label: "Import", icon: Upload, also: ["/inbox"] },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 /** Two either side of the Add button. */
@@ -23,7 +24,7 @@ const MOBILE: Item[] = [
   { href: "/", label: "Home", icon: House },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/budgets", label: "Plan", icon: PiggyBank, also: ["/goals", "/bills"] },
-  { href: "/more", label: "More", icon: Ellipsis, also: ["/accounts", "/settings", "/reports", "/review"] },
+  { href: "/more", label: "More", icon: Ellipsis, also: ["/accounts", "/settings", "/reports", "/review", "/import", "/inbox"] },
 ];
 
 function isActive(path: string, { href, also = [] }: Item) {
