@@ -9,7 +9,7 @@ test("sign up, add an account, and keep it private", async ({ page, browser }, i
   await signUp(page);
   await checkScreen(page, "home-empty", project);
 
-  await page.getByRole("link", { name: "Add an account" }).click();
+  await page.getByRole("link", { name: "Add an account", exact: true }).click();
   await page.getByLabel("Name", { exact: true }).fill("Everyday bank");
   await page.getByLabel("Balance now").fill("12,500.50");
   await checkScreen(page, "account-new", project);
