@@ -2,12 +2,15 @@ import { ArrowLeftRight, SearchX } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { TransactionFilters } from "@/components/transaction-filters";
 import { TransactionList } from "@/components/transaction-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { sortedByLabel } from "@/domain/categories";
 import { formatDate } from "@/domain/dates";
+import { formatMoney } from "@/domain/money";
+import { monthPeriod } from "@/domain/periods";
+import { addDays } from "@/domain/text";
 import { filterQuery, filtersFromParams, type FilterParams } from "@/domain/filters";
 import { describeRow, KIND_LABELS } from "@/lib/describe";
 import { requireUser } from "@/server/session";
@@ -32,9 +35,24 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     offset: (page - 1) * PAGE,
   });
   const query = filterQuery(params);
-  const rows = found.slice(0, PAGE).map((row) => ({
+  const shown = found.slice(0, PAGE);
+
+  // Each day's net of income and spending, over every matching row of that day, not just those on this page.
+  const totals = new Map<string, Map<string, bigint>>();
+  if (shown.length) {
+    const filters = filtersFromParams(params, categories, settings.baseCurrency);
+    const whole = await repos.transactions.list({ ...filters, from: shown.at(-1)!.date, to: shown[0]!.date });
+    for (const row of whole) {
+      if (row.kind !== "income" && row.kind !== "expense") continue;
+      const day = totals.get(row.date) ?? new Map<string, bigint>();
+      for (const e of row.entries) day.set(e.currency, (day.get(e.currency) ?? 0n) + e.amountMinor);
+      totals.set(row.date, day);
+    }
+  }
+  const rows = shown.map((row) => ({
     id: row.id,
     date: formatDate(row.date),
+    dayTotal: [...(totals.get(row.date) ?? [])].map(([currency, minor]) => formatMoney({ minor, currency })).join(" · "),
     status: row.status,
     tags: row.tags,
     ...describeRow(row),
@@ -42,31 +60,18 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const allCategories = [...sortedByLabel(categories, "expense"), ...sortedByLabel(categories, "income")];
   const pageLink = (n: number) => `/transactions?${query}${query ? "&" : ""}page=${n}`;
 
-  const select = (name: keyof FilterParams, label: string, options: { value: string; label: string }[]) => (
-    <label className="grid gap-1 text-sm">
-      {label}
-      <NativeSelect name={name} defaultValue={params[name] ?? ""}>
-        <NativeSelectOption value="">Any</NativeSelectOption>
-        {options.map((o) => (
-          <NativeSelectOption key={o.value} value={o.value}>
-            {o.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </label>
-  );
-  const input = (name: keyof FilterParams, label: string, type = "text") => (
-    <label className="grid gap-1 text-sm">
-      {label}
-      <Input name={name} type={type} defaultValue={params[name] ?? ""} inputMode={name === "min" || name === "max" ? "decimal" : undefined} />
-    </label>
-  );
+  const month = monthPeriod(today, settings.monthStartDay);
+  const ranges = [
+    { label: "This month", from: month.start, to: month.end },
+    { label: "Last 30 days", from: addDays(today, -29), to: today },
+    { label: "Any time", from: "", to: "" },
+  ];
 
   // Nothing recorded and nothing asked for: there is nothing to search, filter or add from the header.
   const blank = rows.length === 0 && !query && page === 1;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <PageHeader
         title="Transactions"
         action={
@@ -86,34 +91,16 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         }
       />
 
-      <form method="get" role="search" className={blank ? "hidden" : "grid gap-3"}>
-        <div className="flex gap-2">
-          <Input name="q" type="search" aria-label="Search payee, note, category or tag" placeholder="Search" defaultValue={params.q ?? ""} />
-          <Button type="submit">Search</Button>
-        </div>
-        <details className="bg-card rounded-xl border p-3" open={query !== "" && query !== `q=${encodeURIComponent(params.q ?? "")}`}>
-          <summary className="min-h-8 cursor-pointer text-sm font-medium">Filters</summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {input("from", "From", "date")}
-            {input("to", "To", "date")}
-            {select("account", "Account", accounts.map((a) => ({ value: a.id, label: a.name })))}
-            {select("category", "Category", allCategories.map((c) => ({ value: c.id, label: c.label })))}
-            {select("kind", "Type", Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label })))}
-            {select("status", "Status", ["pending", "cleared", "reconciled"].map((s) => ({ value: s, label: s[0]!.toUpperCase() + s.slice(1) })))}
-            {select("tag", "Tag", tags.map((t) => ({ value: t.id, label: t.name })))}
-            <div className="grid grid-cols-2 gap-2">
-              {input("min", "At least")}
-              {input("max", "At most")}
-            </div>
-            <Button type="submit" variant="secondary">
-              Apply filters
-            </Button>
-            <Button asChild variant="ghost">
-              <Link href="/transactions">Clear</Link>
-            </Button>
-          </div>
-        </details>
-      </form>
+      {!blank && (
+        <TransactionFilters
+          params={params}
+          accounts={accounts.map((a) => ({ value: a.id, label: a.name }))}
+          categories={allCategories.map((c) => ({ value: c.id, label: c.label }))}
+          kinds={Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label }))}
+          tags={tags.map((t) => ({ value: t.id, label: t.name }))}
+          ranges={ranges}
+        />
+      )}
 
       {views.length > 0 && (
         <ul aria-label="Saved views" className="flex flex-wrap gap-2">

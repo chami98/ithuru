@@ -24,5 +24,5 @@ export function describeRow(row: TransactionRow) {
         currency: line.currency,
       })
     : "";
-  return { title, detail, amount, kind: KIND_LABELS[row.kind] };
+  return { title, detail, amount, kind: KIND_LABELS[row.kind], kindKey: row.kind, category: row.splits[0]?.category ?? null };
 }

@@ -84,6 +84,24 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
   const csv = await (await page.request.get("/api/export/transactions")).text();
   expect(csv).toContain("-700.00,LKR,Groceries,Keells");
 
+  // Live search from the keyboard, then drop it again.
+  await page.goto("/transactions");
+  await page.locator("body").press("/");
+  await page.keyboard.type("Keells");
+  await expect(page).toHaveURL(/q=Keells/);
+  await expect(page.getByRole("link", { name: /Lunch/ })).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Type" }).selectOption("expense");
+  await expect(page).toHaveURL(/kind=expense/);
+  await checkScreen(page, "transactions-filtered", project);
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page).toHaveURL(/\/transactions$/);
+  await expect(page.getByRole("link", { name: /Lunch/ })).toBeVisible();
+  // Arrows move between rows.
+  const rows = page.locator("a[data-row]");
+  await rows.first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.nth(1)).toBeFocused();
+
   await page.getByRole("checkbox", { name: "Select all shown" }).check();
   await checkScreen(page, "bulk", project);
 
