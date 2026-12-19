@@ -1,12 +1,14 @@
 "use client";
 
-import { House, Settings, Wallet } from "lucide-react";
+import { ArrowLeftRight, House, Plus, Settings, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { openQuickAdd } from "@/components/quick-add";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/", label: "Home", icon: House },
+  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/accounts", label: "Accounts", icon: Wallet },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -20,10 +22,10 @@ export function Nav() {
     >
       <p className="font-display mb-6 hidden px-3 text-2xl md:block">Ithuru</p>
       <ul className="flex justify-around md:flex-col md:gap-1">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {ITEMS.map(({ href, label, icon: Icon }, i) => {
           const active = href === "/" ? path === "/" : path.startsWith(href);
           return (
-            <li key={href} className="flex-1 md:flex-none">
+            <li key={href} className={cn("flex-1 md:flex-none", i >= 2 && "order-3 md:order-none")}>
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
@@ -38,6 +40,18 @@ export function Nav() {
             </li>
           );
         })}
+        <li className="order-2 flex-1 md:hidden">
+          <button
+            type="button"
+            onClick={openQuickAdd}
+            className="focus-visible:ring-ring text-primary flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-semibold outline-none focus-visible:ring-2"
+          >
+            <span className="bg-primary text-primary-foreground rounded-full p-1">
+              <Plus className="size-5" aria-hidden />
+            </span>
+            Add
+          </button>
+        </li>
       </ul>
     </nav>
   );

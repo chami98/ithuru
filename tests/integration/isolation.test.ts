@@ -28,7 +28,7 @@ describe("repositories", () => {
     await expect(bob.repos.accounts.get(aliceAccount, TODAY)).rejects.toThrow(NotFoundError);
     await expect(bob.repos.accounts.update(aliceAccount, accountInput("Mine now"))).rejects.toThrow(NotFoundError);
     await expect(bob.repos.accounts.setArchived(aliceAccount, true)).rejects.toThrow(NotFoundError);
-    expect(await bob.repos.accounts.register(aliceAccount)).toEqual([]);
+    expect(await bob.repos.transactions.list({ accountId: aliceAccount })).toEqual([]);
     expect((await alice.repos.accounts.get(aliceAccount, TODAY)).name).toBe("Alice bank");
   });
 

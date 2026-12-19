@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SignOutButton, ThemePicker } from "@/components/account-controls";
 import { SettingsForm } from "@/components/settings-form";
 import { timezoneOptions } from "@/lib/timezones";
@@ -22,6 +23,9 @@ export default async function SettingsPage() {
         }}
       />
       <ThemePicker />
+      <Link href="/settings/categories" className="text-primary justify-self-start underline underline-offset-4">
+        Categories, tags and templates
+      </Link>
       <section className="grid justify-items-start gap-2">
         <p className="text-muted-foreground text-sm">Signed in as {user.email}</p>
         <SignOutButton />

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { accounts, entries, transactions } from "@/db/schema";
 import type { AccountDetails, NewAccount } from "@/domain/accounts";
@@ -48,26 +48,6 @@ export function accountsRepo(userId: string) {
       );
       if (!row) throw new NotFoundError("Account");
       return row;
-    },
-
-    register(accountId: string, limit = 50) {
-      return withUser(userId, (tx) =>
-        tx
-          .select({
-            id: transactions.id,
-            date: transactions.date,
-            kind: transactions.kind,
-            note: transactions.note,
-            status: transactions.status,
-            amountMinor: entries.amountMinor,
-            currency: entries.currency,
-          })
-          .from(entries)
-          .innerJoin(transactions, eq(transactions.id, entries.transactionId))
-          .where(and(eq(entries.userId, userId), eq(entries.accountId, accountId), isNull(transactions.deletedAt)))
-          .orderBy(desc(transactions.date), desc(transactions.createdAt))
-          .limit(limit),
-      );
     },
 
     async create(input: NewAccount, today: string) {

@@ -1,0 +1,90 @@
+import { expect, test } from "@playwright/test";
+import { checkScreen, signUp } from "./helpers";
+
+async function addAccount(page: import("@playwright/test").Page, name: string, type: string, balance: string, alias: string) {
+  await page.goto("/accounts/new");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Type").selectOption(type);
+  await page.getByLabel("Balance now").fill(balance);
+  await page.getByLabel("Short names").fill(alias);
+  await page.getByRole("button", { name: "Add account" }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+}
+
+test("quick add, edit, split, delete and undo, export, reconcile", async ({ page }, info) => {
+  const project = info.project.name;
+  await signUp(page);
+  await addAccount(page, "Cash wallet", "cash", "5000", "cash");
+  await addAccount(page, "Everyday bank", "bank", "20000", "bank");
+
+  await page.goto("/transactions");
+  await checkScreen(page, "transactions-empty", project);
+
+  // Quick add from the keyboard: N, type, Enter.
+  await page.locator("body").press("n");
+  const field = page.getByLabel("Amount, what it was for, and account");
+  await expect(field).toBeFocused();
+  await field.fill("450 lunch cash");
+  await expect(page.getByRole("dialog").getByRole("combobox", { name: /^Category/ })).toHaveValue(/.+/);
+  await checkScreen(page, "quick-add", project);
+  await field.press("Enter");
+  await expect(page.getByText("Added LKR 450.00")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Food › Lunch|Lunch/ })).toBeVisible();
+
+  await page.getByRole("link", { name: "New transaction" }).click();
+  await page.getByLabel("Amount", { exact: true }).fill("1000");
+  await page.getByLabel("Account", { exact: true }).selectOption({ label: "Everyday bank (LKR)" });
+  await page.getByLabel("Payee").fill("Keells");
+  await page.getByRole("button", { name: "Split across categories" }).click();
+  await page.getByLabel("Category for part 1").selectOption({ label: "Food › Groceries" });
+  await page.getByLabel("Amount for part 1").fill("700");
+  await page.getByLabel("Category for part 2").selectOption({ label: "Health" });
+  await page.getByLabel("Amount for part 2").fill("200");
+  await page.getByLabel("Receipt").setInputFiles({
+    name: "r.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"),
+  });
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "add up" })).toBeVisible();
+  // A rejected form keeps what was typed.
+  await expect(page.getByLabel("Payee")).toHaveValue("Keells");
+  await page.getByLabel("Amount for part 2").fill("300");
+  await checkScreen(page, "transaction-new", project);
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page.getByRole("link", { name: /Keells/ })).toBeVisible();
+  await checkScreen(page, "transactions", project);
+
+  await page.getByRole("link", { name: /Keells/ }).click();
+  const receipt = page.getByRole("link", { name: /Receipt 1/ });
+  await expect(receipt).toBeVisible();
+  const file = await page.request.get((await receipt.getAttribute("href"))!);
+  expect(file.headers()["content-type"]).toBe("image/png");
+  await checkScreen(page, "transaction-edit", project);
+
+  await page.getByRole("button", { name: "Delete transaction" }).click();
+  await expect(page).toHaveURL(/\/transactions$/);
+  await expect(page.getByRole("link", { name: /Keells/ })).toHaveCount(0);
+  await page.locator("[data-sonner-toast]").filter({ hasText: "Transaction deleted" }).getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("link", { name: /Keells/ })).toBeVisible();
+
+  const csv = await (await page.request.get("/api/export/transactions")).text();
+  expect(csv).toContain("-700.00,LKR,Groceries,Keells");
+
+  await page.getByRole("checkbox", { name: "Select all shown" }).check();
+  await checkScreen(page, "bulk", project);
+
+  await page.goto("/accounts");
+  await page.getByRole("link", { name: /Cash wallet/ }).click();
+  await expect(page.getByText("LKR 4,550.00").first()).toBeVisible();
+  await page.getByLabel("Actual balance today").fill("4500");
+  await page.getByRole("button", { name: "Reconcile" }).click();
+  await expect(page.getByText("Adjusted and marked as reconciled.")).toBeVisible();
+  await expect(page.getByText("LKR 4,500.00").first()).toBeVisible();
+  await checkScreen(page, "account-reconciled", project);
+
+  await page.goto("/settings/categories");
+  await checkScreen(page, "categories", project);
+  await page.goto("/transactions/duplicates");
+  await checkScreen(page, "duplicates", project);
+});

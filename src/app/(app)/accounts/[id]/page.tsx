@@ -1,4 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ReconcileForm } from "@/components/reconcile-form";
+import { describeRow } from "@/lib/describe";
+import { reconcileAccount } from "../../transactions/actions";
 import { AccountForm } from "@/components/account-form";
 import { Amount } from "@/components/money";
 import { Button } from "@/components/ui/button";
@@ -12,14 +16,6 @@ import { setArchived, updateAccount } from "../actions";
 
 export const metadata = { title: "Account" };
 
-const KIND_LABELS = {
-  expense: "Expense",
-  income: "Income",
-  transfer: "Transfer",
-  opening: "Opening balance",
-  adjustment: "Adjustment",
-};
-
 export default async function AccountPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
@@ -28,7 +24,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
     if (e instanceof NotFoundError) notFound();
     throw e;
   });
-  const rows = await repos.accounts.register(id);
+  const rows = await repos.transactions.list({ accountId: id, limit: 30 });
 
   return (
     <div className="grid gap-8">
@@ -47,18 +43,34 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
           <p className="text-muted-foreground">Nothing recorded in this account yet.</p>
         ) : (
           <ul className="bg-card divide-y rounded-xl border">
-            {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap justify-between gap-2 px-4 py-3">
-                <span>
-                  <span className="block">{r.note || KIND_LABELS[r.kind]}</span>
-                  <span className="text-muted-foreground text-sm">{formatDate(r.date)}</span>
-                </span>
-                <Amount minor={r.amountMinor} currency={r.currency} />
-              </li>
-            ))}
+            {rows.map((r) => {
+              const text = describeRow(r);
+              const line = r.entries.find((e) => e.accountId === id)!;
+              return (
+                <li key={r.id}>
+                  <Link href={`/transactions/${r.id}`} className="hover:bg-muted flex flex-wrap justify-between gap-2 px-4 py-3">
+                    <span>
+                      <span className="block">{text.title}</span>
+                      <span className="text-muted-foreground text-sm">{formatDate(r.date)}</span>
+                    </span>
+                    <Amount minor={line.amountMinor} currency={line.currency} />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
+
+      {!account.archivedAt && (
+        <section className="grid gap-3">
+          <h2 className="font-display text-xl">Reconcile</h2>
+          <ReconcileForm
+            action={reconcileAccount.bind(null, account.id)}
+            liability={account.type === "credit_card" || account.type === "loan"}
+          />
+        </section>
+      )}
 
       <section className="grid gap-3">
         <h2 className="font-display text-xl">Details</h2>
