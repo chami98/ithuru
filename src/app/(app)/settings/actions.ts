@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { parseRate } from "@/domain/currency";
+import { CURRENCY_CODES } from "@/domain/money";
 import { settingsSchema } from "@/domain/settings";
 import { fieldErrors, formValues, type FormState } from "@/lib/forms";
 import { requireUser } from "@/server/session";
@@ -22,4 +25,16 @@ export async function completeWelcome(state: FormState, data: FormData): Promise
   const { repos } = await requireUser();
   await repos.settings.finishOnboarding();
   redirect("/");
+}
+
+export async function saveRate(_: FormState, data: FormData): Promise<FormState> {
+  const { repos } = await requireUser();
+  const currency = z.enum(CURRENCY_CODES).safeParse(data.get("currency"));
+  if (!currency.success) return { errors: { currency: "Choose a currency" } };
+  const text = String(data.get("rate") ?? "").trim();
+  const rate = text === "" ? null : parseRate(text);
+  if (text !== "" && rate === null) return { errors: { rate: "Enter a number such as 298.75" } };
+  await repos.settings.saveRate(currency.data, rate);
+  revalidatePath("/", "layout");
+  return { message: rate === null ? "Removed" : "Saved" };
 }

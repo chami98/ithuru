@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import type { Tx } from "@/db/client";
 import { accounts, categories, occurrences, recurringRules, transactions } from "@/db/schema";
@@ -159,6 +159,17 @@ export function recurringRepo(userId: string) {
       return withUser(userId, async (tx) => {
         const rows = await tx.delete(recurringRules).where(ownRule(id)).returning({ id: recurringRules.id });
         if (!rows.length) throw new NotFoundError("Bill");
+      });
+    },
+
+    billTransactionIds(ids: string[]) {
+      if (!ids.length) return Promise.resolve([] as string[]);
+      return withUser(userId, async (tx) => {
+        const rows = await tx
+          .select({ id: occurrences.transactionId })
+          .from(occurrences)
+          .where(and(eq(occurrences.userId, userId), inArray(occurrences.transactionId, ids)));
+        return rows.map((r) => r.id!);
       });
     },
 

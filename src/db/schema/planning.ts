@@ -130,3 +130,9 @@ export const goalContributions = pgTable(
     index().on(t.goalId),
   ],
 );
+
+export const exchangeRates = pgTable(
+  "exchange_rates",
+  { userId: userId(), currency: text("currency").notNull(), rateE8: bigint("rate_e8", { mode: "bigint" }).notNull() },
+  (t) => [primaryKey({ columns: [t.userId, t.currency] })],
+);

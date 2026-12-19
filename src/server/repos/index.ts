@@ -3,6 +3,7 @@ import { accountsRepo } from "./accounts";
 import { budgetsRepo } from "./budgets";
 import { goalsRepo } from "./goals";
 import { recurringRepo } from "./recurring";
+import { reportsRepo } from "./reports";
 import { categoriesRepo } from "./categories";
 import { libraryRepo } from "./library";
 import { transactionsRepo } from "./transactions";
@@ -17,6 +18,7 @@ export function reposFor(userId: string) {
     budgets: budgetsRepo(userId),
     goals: goalsRepo(userId),
     recurring: recurringRepo(userId),
+    reports: reportsRepo(userId),
     categories: categoriesRepo(userId),
     library: libraryRepo(userId),
     settings: settingsRepo(userId),

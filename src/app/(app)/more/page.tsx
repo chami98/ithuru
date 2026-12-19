@@ -4,6 +4,7 @@ export const metadata = { title: "More" };
 
 const LINKS = [
   ["/accounts", "Accounts"],
+  ["/reports", "Reports"],
   ["/transactions/duplicates", "Find duplicates"],
   ["/settings", "Settings"],
   ["/settings/categories", "Categories, tags and templates"],

@@ -97,3 +97,17 @@ describe("goals", () => {
     expect((await me.repos.goals.get(id)).contributions).toEqual([]);
   });
 });
+
+describe("reports and rates", () => {
+  it("never include transfers and are private", async () => {
+    await me.repos.transactions.create({ kind: "transfer", date: TODAY, accountId: bank, toAccountId: savings, amount: "77" });
+    const lines = await me.repos.reports.lines("2026-01-01", "2026-12-31");
+    expect(lines.every((l) => l.kind === "expense" || l.kind === "income")).toBe(true);
+    expect(lines.some((l) => l.amountMinor === 7700n)).toBe(false);
+    await me.repos.settings.saveRate("USD", 30_000_000_000n);
+    expect(await other.repos.reports.lines("2026-01-01", "2026-12-31")).toEqual([]);
+    expect(await other.repos.reports.movements("2027-12-31")).toEqual([]);
+    expect(await other.repos.settings.rates()).toEqual({});
+    expect(await other.repos.recurring.billTransactionIds(lines.map((l) => l.transactionId))).toEqual([]);
+  });
+});
