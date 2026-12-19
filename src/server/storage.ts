@@ -1,25 +1,26 @@
 import "server-only";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { and, eq } from "drizzle-orm";
+import { attachmentFiles } from "@/db/schema";
+import { NotFoundError, withUser } from "./repos/context";
 
-/** Receipt files on local disk, one folder per user. Swap this module for S3 when hosting. */
-// The ignore comments stop the bundler from packing the whole project because the path is chosen at run time.
-const root = () => path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR ?? "storage");
-const UUID = /^[0-9a-f-]{36}$/i;
-function location(userId: string, id: string) {
-  if (!UUID.test(userId) || !UUID.test(id)) throw new Error("Bad storage key");
-  return path.join(/*turbopackIgnore: true*/ root(), userId, id);
-}
+const own = (userId: string, id: string) => and(eq(attachmentFiles.userId, userId), eq(attachmentFiles.id, id));
 
+/** Receipt files. Vercel has no lasting disk, so the bytes live in Postgres. */
 export const storage = {
-  async put(userId: string, id: string, data: Uint8Array) {
-    const file = location(userId, id);
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(/*turbopackIgnore: true*/ file, data);
-  },
-  get: (userId: string, id: string) => readFile(/*turbopackIgnore: true*/ location(userId, id)),
-  remove: (userId: string, id: string) => rm(location(userId, id), { force: true }),
-  removeUser: (userId: string) => rm(path.dirname(location(userId, userId)), { recursive: true, force: true }),
+  put: (userId: string, id: string, data: Uint8Array) =>
+    withUser(userId, async (tx) => {
+      await tx.insert(attachmentFiles).values({ userId, id, data: Buffer.from(data) });
+    }),
+  get: (userId: string, id: string) =>
+    withUser(userId, async (tx) => {
+      const [row] = await tx.select().from(attachmentFiles).where(own(userId, id));
+      if (!row) throw new NotFoundError("Receipt");
+      return row.data;
+    }),
+  remove: (userId: string, id: string) =>
+    withUser(userId, async (tx) => {
+      await tx.delete(attachmentFiles).where(own(userId, id));
+    }),
 };
 
 /** Decides the type from the file's own bytes, not from what the browser claims. */

@@ -5,23 +5,18 @@ A personal finance app that answers one question first: how much can I safely sp
 
 ## Setup
 
-Needs Node 22+, pnpm and Docker.
+Needs Node 22+, pnpm and Docker. Sign-in uses Firebase (email and Google).
 
 ```sh
 pnpm install
-cp .env.example .env          # then set BETTER_AUTH_SECRET: openssl rand -base64 32
+cp .env.example .env          # set SESSION_SECRET and the Firebase web config
 pnpm db:up                    # Postgres on 127.0.0.1:54340
 pnpm db:migrate
-pnpm db:seed                  # optional fake data: demo@ithuru.test / demo-password-123
 pnpm dev                      # http://localhost:3210
+pnpm db:seed you@example.com  # optional fake data, after signing up in the app
 ```
 
-**Google sign-in** (optional): create an OAuth client with redirect URI
-`http://localhost:3210/api/auth/callback/google` and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-
-**Password reset:** no mail provider is configured yet, so the reset link is printed in the server log.
-
-The database passwords here are for local development only. Change them before hosting anywhere.
+In Firebase, turn on the **Email/Password** and **Google** sign-in providers. Password reset emails are sent by Firebase.
 
 ## Checks
 
@@ -38,7 +33,8 @@ pnpm test:e2e                           # production build, then flows and acces
   for each database transaction.
 - The database rejects half-written transfers and splits that do not add up.
 
-The browser tests add test users to the development database. `docker compose down -v` empties it.
+The browser tests use a local stand-in for Firebase (`tests/firebase-stub.mjs`) and add test users to the
+development database. `docker compose down -v` empties it.
 
 ## Using it
 
@@ -52,8 +48,18 @@ The browser tests add test users to the development database. `docker compose do
 - **Install:** run a production build (`pnpm build && pnpm start`); installing and offline use are off in `pnpm dev`.
   On a phone this also needs HTTPS.
 
-## Before hosting
+## Hosting on Vercel and Supabase
 
-- Change the database passwords in `docker/init.sql` and `.env`, and set `BETTER_AUTH_URL` to the real address.
-- Add a mail provider. Until then password reset links only appear in the server log, and email addresses are not verified.
-- Receipts are stored on local disk (`storage/`). Keep it on a persistent volume or replace `src/server/storage.ts`.
+1. Create a Supabase project (Data API off).
+2. Put `SUPABASE_URL=<Session pooler connection string, with the password>` in `.env.supabase`.
+3. `pnpm db:supabase` creates the restricted app role, runs the migrations and writes `vercel.env`.
+4. Import the repository into Vercel and paste `vercel.env` into its environment variables.
+5. In Firebase, add the Vercel address under Authentication, Settings, Authorized domains.
+
+Run `pnpm db:supabase` again after adding a migration. It also issues a new database password and session
+secret, so update Vercel with the new `vercel.env`.
+
+- Never set `NEXT_PUBLIC_FIREBASE_EMULATOR_URL` in production.
+- A sign-in lasts 14 days; resetting the password does not end sessions that are already open.
+- The database connection is encrypted but does not verify Supabase's certificate.
+- Receipts are stored in the database (4 MB each), so they count towards its size limit.

@@ -9,7 +9,7 @@ const TABLES = [
   schema.tags, schema.transactionTags, schema.attachments, schema.templates, schema.savedViews, schema.categoryMemory,
   schema.duplicateDismissals, schema.recurringRules, schema.occurrences, schema.budgets, schema.budgetCategories,
   schema.budgetAlerts, schema.goals, schema.goalContributions, schema.exchangeRates, schema.importBatches,
-  schema.importProfiles, schema.rules, schema.dismissedSuggestions,
+  schema.importProfiles, schema.rules, schema.dismissedSuggestions, schema.attachmentFiles,
 ];
 export const EXPORTED_TABLES = TABLES.map((t) => getTableName(t));
 

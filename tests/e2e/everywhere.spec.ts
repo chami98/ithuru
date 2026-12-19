@@ -67,6 +67,7 @@ test("installable, offline entry syncs once, subscriptions, export and delete", 
   await page.getByRole("button", { name: "Delete everything" }).click();
   await expect(page.getByText("Type your email address exactly")).toBeVisible();
   await confirm.fill(address);
+  await page.getByLabel("Password").fill("a-long-test-password");
   await page.getByRole("button", { name: "Delete everything" }).click();
   await expect(page).toHaveURL(/\/sign-up/);
   expect((await page.request.get("/api/export/all")).status()).toBe(401);

@@ -30,7 +30,7 @@ Also useful, but not blocking:
 ## 2. Architecture
 
 - **Next.js App Router**, TypeScript strict. Server Components for reads, Server Actions for writes, route handlers for sync, upload and export.
-- **PostgreSQL + Drizzle**. **Better Auth** for email/password and Google. In development, verification and reset links print to the server log.
+- **PostgreSQL + Drizzle**. **Firebase Authentication** for email/password and Google. In development, verification and reset links print to the server log.
 - **Zod** validates every input at the server boundary.
 - **shadcn/ui + Tailwind**, **Recharts**, **Serwist** (service worker), **Dexie** (offline queue).
 

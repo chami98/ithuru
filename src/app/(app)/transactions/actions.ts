@@ -12,7 +12,7 @@ import { requireUser } from "@/server/session";
 import { sniffMime, storage } from "@/server/storage";
 
 const ids = z.array(z.uuid()).max(500);
-const MAX_RECEIPT = 5 * 1024 * 1024;
+const MAX_RECEIPT = 4 * 1024 * 1024;
 const refresh = () => revalidatePath("/", "layout");
 
 function fromForm(data: FormData) {
@@ -44,7 +44,7 @@ export async function saveTransaction(id: string | null, _: FormState, data: For
   const file = data.get("receipt");
   let receipt: { bytes: Uint8Array; mime: string } | null = null;
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_RECEIPT) return { errors: { receipt: "Choose a file under 5 MB" } };
+    if (file.size > MAX_RECEIPT) return { errors: { receipt: "Choose a file under 4 MB" } };
     const bytes = new Uint8Array(await file.arrayBuffer());
     const mime = sniffMime(bytes);
     if (!mime) return { errors: { receipt: "Use a JPEG, PNG, WebP or PDF file" } };

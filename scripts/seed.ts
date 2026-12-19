@@ -1,25 +1,24 @@
-/** Fake demo data. Safe to re-run: it replaces the demo user. */
+/** Fake demo data for a person who has signed up but added no accounts yet. */
 import "dotenv/config";
 
 const { eq } = await import("drizzle-orm");
 const { db, pool } = await import("../src/db/client");
 const { user } = await import("../src/db/schema");
-const { auth } = await import("../src/server/auth");
 const { reposFor } = await import("../src/server/repos");
 const { newAccountSchema } = await import("../src/domain/accounts");
 const { todayIn } = await import("../src/domain/dates");
 
-const email = "demo@ithuru.test";
-const password = "demo-password-123";
-
-await db.delete(user).where(eq(user.email, email));
-const { user: demo } = await auth.api.signUpEmail({ body: { email, password, name: "Demo" } });
+const email = process.argv[2];
+if (!email) throw new Error("Sign up in the app first, then run: pnpm db:seed you@example.com");
+const [demo] = await db.select().from(user).where(eq(user.email, email));
+if (!demo) throw new Error("No one has signed up with that email on this database");
 const repos = reposFor(demo.id);
 const settings = await repos.settings.get();
 await repos.settings.save({ baseCurrency: "LKR", timezone: "Asia/Colombo", monthStartDay: 25 });
 await repos.settings.finishOnboarding();
 
 const today = todayIn(settings.timezone);
+if ((await repos.accounts.list(today)).length) throw new Error("That person already has accounts; seed an empty one");
 const { addDays } = await import("../src/domain/text");
 const { addMonths } = await import("../src/domain/recurrence");
 
@@ -112,5 +111,5 @@ const goal = await repos.goals.save(null, {
 });
 await repos.goals.contribute(goal, { amountMinor: 1_500_000n, date: addDays(today, -20), fromAccountId: id("Everyday bank") });
 
-console.log(`Seeded. Sign in with ${email} / ${password}`);
+console.log("Seeded demo data.");
 await pool.end();

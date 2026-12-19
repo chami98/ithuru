@@ -3,10 +3,11 @@ import { SignOutButton, ThemePicker } from "@/components/account-controls";
 import { SettingsForm } from "@/components/settings-form";
 import { timezoneOptions } from "@/lib/timezones";
 import { requireUser } from "@/server/session";
+import { DeleteAccount } from "@/components/delete-account";
 import { DataForm } from "@/components/data-form";
 import { formatRate } from "@/domain/currency";
 import { CURRENCY_CODES } from "@/domain/money";
-import { deleteAccount, saveRate, saveSettings } from "./actions";
+import { saveRate, saveSettings } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -72,11 +73,7 @@ export default async function SettingsPage() {
         <details>
           <summary className="text-destructive min-h-8 cursor-pointer text-sm font-medium">I want to delete my account</summary>
           <div className="mt-3">
-            <DataForm
-              action={deleteAccount}
-              submitLabel="Delete everything"
-              fields={[{ name: "confirm", label: `Type ${user.email} to confirm`, required: true }]}
-            />
+            <DeleteAccount email={user.email} />
           </div>
         </details>
       </section>

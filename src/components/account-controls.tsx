@@ -6,7 +6,6 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
 import { clearContext, queued } from "@/lib/offline-queue";
 
 const subscribe = () => () => {};
@@ -42,7 +41,8 @@ export function SignOutButton({ userId }: { userId: string }) {
         onClick={async () => {
           const waiting = (await queued(userId)).length;
           if (waiting && !unsynced) return setUnsynced(waiting);
-          await authClient.signOut();
+          const out = await fetch("/api/session", { method: "DELETE" }).catch(() => null);
+          if (!out?.ok) return;
           clearContext();
           router.push("/sign-in");
           router.refresh();

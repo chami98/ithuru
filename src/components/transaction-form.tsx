@@ -175,7 +175,7 @@ export function TransactionForm({
           <NativeSelectOption value="reconciled">Reconciled</NativeSelectOption>
         </NativeSelect>
       </Field>
-      <Field label="Receipt photo or PDF (optional)" name="receipt" error={errors.receipt} hint="Up to 5 MB">
+      <Field label="Receipt photo or PDF (optional)" name="receipt" error={errors.receipt} hint="Up to 4 MB">
         <Input id="receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
       </Field>
       {errors.form && (

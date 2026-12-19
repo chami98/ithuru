@@ -1,24 +1,21 @@
 import { reposFor } from "@/server/repos";
 import { getSession } from "@/server/session";
-import { storage } from "@/server/storage";
 
 export async function GET() {
   const session = await getSession();
   if (!session) return new Response("Sign in first", { status: 401 });
   const data = await reposFor(session.user.id).data.exportAll();
-  const attachments = await Promise.all(
-    (data.attachments as { id: string }[]).map(async (a) => ({
-      ...a,
-      base64: await storage.get(session.user.id, a.id).then((b) => b.toString("base64"), () => null),
-    })),
-  );
   const body = JSON.stringify(
-    { exportedAt: new Date().toISOString(), email: session.user.email, ...data, attachments },
-    // Money is in minor units; strings keep every digit.
-    (_, value) => (typeof value === "bigint" ? value.toString() : value),
-    2,
+    { exportedAt: new Date().toISOString(), email: session.user.email, ...data },
+    // Money is in minor units; strings keep every digit. Receipt bytes are written as base64.
+    (_, value) => {
+      if (typeof value === "bigint") return value.toString();
+      if (value?.type === "Buffer" && Array.isArray(value.data)) return Buffer.from(value.data).toString("base64");
+      return value;
+    },
   );
-  return new Response(body, {
+  // Streamed, because Vercel caps the size of a response sent in one piece.
+  return new Response(new Blob([body]).stream(), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Content-Disposition": 'attachment; filename="ithuru-export.json"',

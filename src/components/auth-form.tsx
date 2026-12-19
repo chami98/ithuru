@@ -1,48 +1,78 @@
 "use client";
 
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User,
+} from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+import { authError, firebaseAuth, googlePopup } from "@/lib/firebase";
 
-type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
+type Mode = "sign-in" | "sign-up" | "forgot";
 
 const COPY: Record<Mode, { title: string; submit: string }> = {
   "sign-in": { title: "Sign in", submit: "Sign in" },
   "sign-up": { title: "Create your account", submit: "Create account" },
   forgot: { title: "Reset your password", submit: "Send reset link" },
-  reset: { title: "Choose a new password", submit: "Save password" },
 };
 
-export function AuthForm({ mode, google = false, token = "" }: { mode: Mode; google?: boolean; token?: string }) {
+export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+
+  /** Runs a Firebase sign-in, then swaps its token for our session cookie. */
+  async function enter(signIn: () => Promise<User>) {
+    setPending(true);
+    setError("");
+    try {
+      const user = await signIn();
+      const response = await fetch("/api/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: await user.getIdToken(true) }),
+      });
+      await signOut(firebaseAuth());
+      if (!response.ok) throw new Error("session");
+      router.push("/");
+      router.refresh();
+    } catch (e) {
+      setError(authError(e));
+      setPending(false);
+    }
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email") ?? "");
     const password = String(data.get("password") ?? "");
-    setPending(true);
-    setError("");
-    const result =
-      mode === "sign-in"
-        ? await authClient.signIn.email({ email, password })
-        : mode === "sign-up"
-          ? await authClient.signUp.email({ email, password, name: String(data.get("name") ?? "") })
-          : mode === "forgot"
-            ? await authClient.requestPasswordReset({ email, redirectTo: "/reset-password" })
-            : await authClient.resetPassword({ newPassword: password, token });
-    setPending(false);
-    if (result.error) return setError(result.error.message ?? "Something went wrong. Try again.");
-    if (mode === "forgot") return setMessage("If that email has an account, a reset link is on its way.");
-    router.push(mode === "reset" ? "/sign-in" : "/");
-    router.refresh();
+    if (mode === "forgot") {
+      setPending(true);
+      setError("");
+      try {
+        await sendPasswordResetEmail(firebaseAuth(), email);
+        setMessage("If that email has an account, a reset link is on its way.");
+      } catch (e) {
+        setError(authError(e));
+      }
+      return setPending(false);
+    }
+    await enter(async () => {
+      if (mode === "sign-in") return (await signInWithEmailAndPassword(firebaseAuth(), email, password)).user;
+      const { user } = await createUserWithEmailAndPassword(firebaseAuth(), email, password);
+      await updateProfile(user, { displayName: String(data.get("name") ?? "") });
+      return user;
+    });
   }
 
   return (
@@ -57,11 +87,9 @@ export function AuthForm({ mode, google = false, token = "" }: { mode: Mode; goo
             <Input id="name" name="name" autoComplete="name" required />
           </Field>
         )}
-        {mode !== "reset" && (
-          <Field label="Email" name="email">
-            <Input id="email" name="email" type="email" autoComplete="email" required />
-          </Field>
-        )}
+        <Field label="Email" name="email">
+          <Input id="email" name="email" type="email" autoComplete="email" required />
+        </Field>
         {mode !== "forgot" && (
           <Field label="Password" name="password" hint={mode === "sign-in" ? undefined : "At least 10 characters"}>
             <Input
@@ -84,9 +112,9 @@ export function AuthForm({ mode, google = false, token = "" }: { mode: Mode; goo
           {pending ? "Please wait…" : COPY[mode].submit}
         </Button>
       </form>
-      {google && (
-        <Button variant="outline" size="lg" onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/" })}>
-          Continue with Google
+      {mode !== "forgot" && (
+        <Button variant="outline" size="lg" disabled={pending} onClick={() => enter(async () => (await googlePopup()).user)}>
+          Sign in with Google
         </Button>
       )}
       <p className="flex flex-wrap gap-4 text-sm">
