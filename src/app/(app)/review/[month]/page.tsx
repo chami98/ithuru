@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
@@ -39,12 +40,11 @@ export default async function ReviewPage({ params }: { params: Promise<{ month: 
   });
 
   return (
-    <div className="grid gap-5">
-      <h1 className="font-display text-h1">Month review</h1>
-      <p className="text-muted-foreground text-sm">
-        {formatDate(current.start)} to {formatDate(current.end)}
-        {current.end >= today && " · this month is still going"}
-      </p>
+    <div className="max-w-form mx-auto grid w-full gap-5">
+      <PageHeader
+        title="Month review"
+        description={`${formatDate(current.start)} to ${formatDate(current.end)}${current.end >= today ? " · this month is still going" : ""}`}
+      />
       {missing.length > 0 && <p className="text-sm font-medium">⚠ Amounts in {missing.join(", ")} are left out for lack of an exchange rate.</p>}
       {sentences.length === 0 ? (
         <EmptyState title="Nothing recorded that month" body="Add or import transactions to get a review." href="/transactions/new" action="Add a transaction" />
@@ -66,10 +66,10 @@ export default async function ReviewPage({ params }: { params: Promise<{ month: 
         </ul>
       )}
       <nav aria-label="Months" className="flex gap-4 text-sm">
-        <Link href={`/review/${previous.start.slice(0, 7)}`} className="text-primary underline underline-offset-4">
+        <Link href={`/review/${previous.start.slice(0, 7)}`} className="text-link">
           Month before
         </Link>
-        <Link href="/reports" className="text-primary underline underline-offset-4">
+        <Link href="/reports" className="text-link">
           All reports
         </Link>
       </nav>

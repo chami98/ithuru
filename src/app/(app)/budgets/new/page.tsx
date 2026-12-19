@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { DataForm } from "@/components/data-form";
 import { requireUser } from "@/server/session";
 import { saveBudget } from "../../plan-actions";
@@ -9,8 +10,8 @@ export default async function NewBudgetPage() {
   const { repos, settings, today } = await requireUser();
   const categories = await repos.categories.list();
   return (
-    <div className="grid gap-5">
-      <h1 className="font-display text-h1">New budget</h1>
+    <div className="max-w-form mx-auto grid w-full gap-5">
+      <PageHeader title="New budget" back={{ href: "/budgets", label: "All budgets" }} />
       <DataForm action={saveBudget.bind(null, null)} fields={budgetFields(categories, settings.baseCurrency, today)} submitLabel="Create budget" />
     </div>
   );

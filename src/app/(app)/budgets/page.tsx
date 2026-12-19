@@ -1,6 +1,6 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { PlanTabs } from "@/components/plan-tabs";
 import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/domain/dates";
@@ -14,13 +14,14 @@ export default async function BudgetsPage() {
   const budgets = await budgetOverview();
   return (
     <div className="grid gap-5">
-      <PlanTabs current="budgets" />
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-h1">Budgets</h1>
-        <Button asChild>
-          <Link href="/budgets/new">New budget</Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Budgets"
+        action={
+          <Button asChild>
+            <Link href="/budgets/new">New budget</Link>
+          </Button>
+        }
+      />
       {budgets.length === 0 ? (
         <EmptyState title="No budgets yet" body="Set an amount for groceries or transport and see your pace." href="/budgets/new" action="Create a budget" />
       ) : (

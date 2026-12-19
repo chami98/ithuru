@@ -58,9 +58,9 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   }
 
   return (
-    <div className="grid gap-8">
+    <div className="max-w-form mx-auto grid w-full gap-8">
       <div>
-        <Link href="/transactions" className="text-primary text-sm underline underline-offset-4">
+        <Link href="/transactions" className="text-link text-sm">
           All transactions
         </Link>
         <h1 className="font-display text-h1">{text.title}</h1>
@@ -73,7 +73,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
           <ul className="grid gap-2">
             {receipts.map((r, i) => (
               <li key={r.id} className="flex items-center gap-3">
-                <a href={`/api/receipts/${r.id}`} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-4">
+                <a href={`/api/receipts/${r.id}`} target="_blank" rel="noreferrer" className="text-link">
                   Receipt {i + 1} ({r.mime === "application/pdf" ? "PDF" : "image"}, {Math.ceil(r.size / 1024)} KB)
                 </a>
                 <form action={removeReceipt.bind(null, r.id)}>

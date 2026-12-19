@@ -1,6 +1,6 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { PlanTabs } from "@/components/plan-tabs";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/domain/dates";
 import { formatMoney } from "@/domain/money";
@@ -37,13 +37,14 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="grid gap-6">
-      <PlanTabs current="bills" />
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-h1">Bills</h1>
-        <Button asChild>
-          <Link href="/bills/new">New recurring</Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Bills"
+        action={
+          <Button asChild>
+            <Link href="/bills/new">New recurring</Link>
+          </Button>
+        }
+      />
 
       {suggestions.length > 0 && (
         <section className="grid gap-2">
@@ -117,10 +118,10 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
             <div className="flex items-center justify-between">
               <h2 className="font-display text-h3">{monthName}</h2>
               <span className="flex gap-4 text-sm">
-                <Link href={shift(-1)} className="text-primary underline underline-offset-4">
+                <Link href={shift(-1)} className="text-link">
                   Previous
                 </Link>
-                <Link href={shift(1)} className="text-primary underline underline-offset-4">
+                <Link href={shift(1)} className="text-link">
                   Next
                 </Link>
               </span>

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { Chart, type ChartRow } from "@/components/charts";
 import { EmptyState } from "@/components/empty-state";
@@ -94,7 +95,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           {body.map((row) => (
             <tr key={row.key} className="border-b last:border-0">
               <th scope="row" className="p-2 text-left font-normal">
-                <Link href={row.href} className="text-primary underline underline-offset-4">
+                <Link href={row.href} className="text-link">
                   {row.cells[0]}
                 </Link>
               </th>
@@ -113,8 +114,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="grid gap-8">
       <div className="grid gap-2">
-        <h1 className="font-display text-h1">Reports</h1>
-        <p className="text-muted-foreground text-sm">Last six budget months in {currency}. Transfers never count as income or spending.</p>
+        <PageHeader title="Reports" description={`Last six budget months in ${currency}. Transfers never count as income or spending.`} />
         {missing.length > 0 && (
           <p className="text-sm font-medium">
             ⚠ Amounts in {missing.join(", ")} are left out.{" "}
@@ -188,7 +188,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                   };
                 }),
               )}
-              <Link href={`/review/${chosen.start.slice(0, 7)}`} className="text-primary text-sm underline underline-offset-4">
+              <Link href={`/review/${chosen.start.slice(0, 7)}`} className="text-link text-sm">
                 Read the review of {monthLabel(chosen)}
               </Link>
             </section>

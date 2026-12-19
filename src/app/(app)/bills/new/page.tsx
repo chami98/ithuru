@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { DataForm } from "@/components/data-form";
 import { EmptyState } from "@/components/empty-state";
 import { requireUser } from "@/server/session";
@@ -11,8 +12,8 @@ export default async function NewBillPage() {
   const [accounts, categories] = await Promise.all([repos.accounts.list(today), repos.categories.list()]);
   if (!accounts.length) return <EmptyState title="Add an account first" body="Bills are paid from an account." href="/accounts/new" action="Add an account" />;
   return (
-    <div className="grid gap-5">
-      <h1 className="font-display text-h1">New recurring item</h1>
+    <div className="max-w-form mx-auto grid w-full gap-5">
+      <PageHeader title="New recurring item" back={{ href: "/bills", label: "All bills" }} />
       <DataForm action={saveRule.bind(null, null)} fields={ruleFields(accounts, categories, today)} submitLabel="Save" />
     </div>
   );

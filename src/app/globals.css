@@ -130,6 +130,9 @@
   --text-h3: 1.25rem;
   --text-h3--line-height: 1.4;
 
+  --container-page: 75rem;
+  --container-form: 45rem;
+
   --default-transition-duration: 160ms;
   --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
@@ -146,6 +149,56 @@
     outline: 2px solid var(--teal);
     outline-offset: 2px;
   }
+}
+
+/* Text links: one style everywhere. */
+@utility text-link {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Sidebar: icons only on medium screens, full on large, unless the person chose otherwise. */
+:root {
+  --nav-width: 4.5rem;
+}
+.nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 64rem) {
+  :root {
+    --nav-width: 15rem;
+  }
+  :root:not([data-nav="collapsed"]) .nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    clip-path: none;
+  }
+  :root:not([data-nav="collapsed"]) .nav-initial {
+    display: none;
+  }
+}
+:root[data-nav="collapsed"] {
+  --nav-width: 4.5rem;
+}
+:root[data-nav="expanded"] {
+  --nav-width: 15rem;
+}
+:root[data-nav="expanded"] .nav-label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+:root[data-nav="expanded"] .nav-initial {
+  display: none;
 }
 
 .amount {

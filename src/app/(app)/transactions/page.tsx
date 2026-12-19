@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { TransactionList } from "@/components/transaction-list";
@@ -62,12 +63,22 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-h1">Transactions</h1>
-        <Button asChild>
-          <Link href="/transactions/new">New transaction</Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Transactions"
+        action={
+          <Button asChild>
+            <Link href="/transactions/new">New transaction</Link>
+          </Button>
+        }
+        menu={
+          rows.length
+            ? [
+                { href: `/api/export/transactions?${query}`, label: "Export CSV", download: true },
+                { href: "/transactions/duplicates", label: "Find duplicates" },
+              ]
+            : []
+        }
+      />
 
       <form method="get" role="search" className="grid gap-3">
         <div className="flex gap-2">
@@ -115,23 +126,14 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         </ul>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <a href={`/api/export/transactions?${query}`} className="text-primary underline underline-offset-4">
-          Export CSV
-        </a>
-        <Link href="/transactions/duplicates" className="text-primary underline underline-offset-4">
-          Find duplicates
-        </Link>
-        {query && (
-          <form action={saveView.bind(null, query)} className="flex gap-2">
-            <Input name="name" aria-label="Name for this view" placeholder="Name this view" required maxLength={40} className="h-8 w-40" />
-            <Button type="submit" variant="outline" size="sm">
-              Save view
-            </Button>
-          </form>
-        )}
-      </div>
-
+      {query && (
+        <form action={saveView.bind(null, query)} className="flex gap-2">
+          <Input name="name" aria-label="Name for this view" placeholder="Name this view" required maxLength={40} className="h-8 w-40" />
+          <Button type="submit" variant="outline" size="sm">
+            Save view
+          </Button>
+        </form>
+      )}
       {rows.length === 0 ? (
         query ? (
           <EmptyState title="Nothing matches" body="Try fewer filters." href="/transactions" action="Clear filters" />
@@ -144,12 +146,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
       <nav aria-label="Pages" className="flex gap-4 text-sm">
         {page > 1 && (
-          <Link href={pageLink(page - 1)} className="text-primary underline underline-offset-4">
+          <Link href={pageLink(page - 1)} className="text-link">
             Newer
           </Link>
         )}
         {found.length > PAGE && (
-          <Link href={pageLink(page + 1)} className="text-primary underline underline-offset-4">
+          <Link href={pageLink(page + 1)} className="text-link">
             Older
           </Link>
         )}

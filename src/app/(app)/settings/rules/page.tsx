@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { DataForm } from "@/components/data-form";
 import { Button } from "@/components/ui/button";
 import { categoryLabel, sortedByLabel } from "@/domain/categories";
@@ -10,13 +11,12 @@ export default async function RulesPage() {
   const { repos } = await requireUser();
   const [rules, categories] = await Promise.all([repos.capture.rules(), repos.categories.list()]);
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="font-display text-h1">Rules</h1>
-        <p className="text-muted-foreground text-sm">
-          Applied to quick add, pasted messages and imports. The matching rule with the lowest number wins.
-        </p>
-      </div>
+    <div className="max-w-form mx-auto grid w-full gap-6">
+      <PageHeader
+        title="Rules"
+        back={{ href: "/settings", label: "Settings" }}
+        description="Applied to quick add, pasted messages and imports. The matching rule with the lowest number wins."
+      />
       {rules.length > 0 && (
         <ul className="bg-card divide-y rounded-xl border">
           {rules.map((r) => (

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { notFound } from "next/navigation";
 import { DataForm } from "@/components/data-form";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,8 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const rule = rules.find((r) => r.id === id);
   if (!rule) notFound();
   return (
-    <div className="grid gap-8">
-      <h1 className="font-display text-h1">{rule.name}</h1>
+    <div className="max-w-form mx-auto grid w-full gap-8">
+      <PageHeader title={rule.name} back={{ href: "/bills", label: "All bills" }} />
       <DataForm action={saveRule.bind(null, rule.id)} fields={ruleFields(accounts, categories, today, rule)} submitLabel="Save changes" />
       <form action={removeRule.bind(null, rule.id)}>
         <Button type="submit" variant="outline" className="text-destructive">

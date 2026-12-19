@@ -104,7 +104,7 @@ export function QuickAdd({ context, userId }: { context: QuickContext; userId: s
         className="fixed right-6 bottom-6 z-20 hidden rounded-full shadow-lg md:inline-flex"
         aria-keyshortcuts="N"
       >
-        <Plus aria-hidden /> Quick add <kbd className="border-primary-foreground/40 rounded border px-1.5 text-xs">N</kbd>
+        <Plus aria-hidden /> Quick add <kbd className="border-primary-foreground/40 rounded border px-1.5 text-xs pointer-coarse:hidden">N</kbd>
       </Button>
       <dialog
         ref={dialog}

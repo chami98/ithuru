@@ -27,7 +27,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
   const rows = await repos.transactions.list({ accountId: id, limit: 30 });
 
   return (
-    <div className="grid gap-8">
+    <div className="max-w-form mx-auto grid w-full gap-8">
       <header className="grid gap-1">
         <p className="text-muted-foreground text-sm">
           {ACCOUNT_TYPE_LABELS[account.type]}

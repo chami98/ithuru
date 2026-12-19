@@ -95,7 +95,7 @@ export function SmsInbox({ context }: { context: QuickContext }) {
           {card.reason ? (
             <p className="text-sm font-medium">
               ⚠ {card.reason}{" "}
-              <Link href="/transactions/new" className="text-primary underline underline-offset-4">
+              <Link href="/transactions/new" className="text-link">
                 Add it by hand
               </Link>
             </p>

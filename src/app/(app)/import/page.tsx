@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { Importer } from "@/components/importer";
@@ -12,16 +13,18 @@ export default async function ImportPage() {
   const { repos, today, settings } = await requireUser();
   const [accounts, batches] = await Promise.all([repos.accounts.list(today), repos.capture.batches()]);
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="font-display text-h1">Import</h1>
-        <p className="text-muted-foreground text-sm">
-          Bank statements or exports from other apps. Each row becomes income or spending.{" "}
-          <Link href="/inbox" className="text-primary underline underline-offset-4">
-            Paste a bank message instead
-          </Link>
-        </p>
-      </div>
+    <div className="max-w-form mx-auto grid w-full gap-6">
+      <PageHeader
+        title="Import"
+        description={
+          <>
+            Bank statements or exports from other apps. Each row becomes income or spending.{" "}
+            <Link href="/inbox" className="text-link">
+              Paste a bank message instead
+            </Link>
+          </>
+        }
+      />
       {accounts.length === 0 ? (
         <EmptyState title="Add an account first" body="Imports go into an account." href="/accounts/new" action="Add an account" />
       ) : (

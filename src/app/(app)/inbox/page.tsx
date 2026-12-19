@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 import { SmsInbox } from "@/components/sms-inbox";
 import { quickContext } from "@/server/quick-context";
@@ -7,8 +8,8 @@ export const metadata = { title: "Paste a message" };
 export default async function InboxPage() {
   const context = await quickContext();
   return (
-    <div className="grid gap-5">
-      <h1 className="font-display text-h1">Paste a message</h1>
+    <div className="max-w-form mx-auto grid w-full gap-5">
+      <PageHeader title="Paste a message" back={{ href: "/import", label: "Import a file" }} />
       {context.accounts.length === 0 ? (
         <EmptyState title="Add an account first" body="Drafts are saved into an account." href="/accounts/new" action="Add an account" />
       ) : (

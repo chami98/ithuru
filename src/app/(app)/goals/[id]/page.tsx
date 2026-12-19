@@ -22,9 +22,9 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
   const sources = goal.linkedAccountId ? accounts.filter((a) => a.id !== goal.linkedAccountId && a.currency === goal.currency) : [];
 
   return (
-    <div className="grid gap-8">
+    <div className="max-w-form mx-auto grid w-full gap-8">
       <header className="grid gap-2">
-        <Link href="/goals" className="text-primary text-sm underline underline-offset-4">
+        <Link href="/goals" className="text-link text-sm">
           All goals
         </Link>
         <h1 className="font-display text-h1">{goal.name}</h1>
@@ -80,7 +80,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
                 <span>
                   <span className="block">{formatDate(c.date)}</span>
                   {c.transactionId ? (
-                    <Link href={`/transactions/${c.transactionId}`} className="text-primary text-sm underline underline-offset-4">
+                    <Link href={`/transactions/${c.transactionId}`} className="text-link text-sm">
                       Transfer
                     </Link>
                   ) : (

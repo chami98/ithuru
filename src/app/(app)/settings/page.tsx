@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { SignOutButton, ThemePicker } from "@/components/account-controls";
 import { SettingsForm } from "@/components/settings-form";
@@ -15,8 +16,8 @@ export default async function SettingsPage() {
   const { user, settings, repos } = await requireUser();
   const rates = await repos.settings.rates();
   return (
-    <div className="grid gap-8">
-      <h1 className="font-display text-h1">Settings</h1>
+    <div className="max-w-form mx-auto grid w-full gap-8">
+      <PageHeader title="Settings" />
       <SettingsForm
         action={saveSettings}
         submitLabel="Save settings"
@@ -53,15 +54,15 @@ export default async function SettingsPage() {
         />
       </section>
       <ThemePicker />
-      <Link href="/settings/categories" className="text-primary justify-self-start underline underline-offset-4">
+      <Link href="/settings/categories" className="text-link justify-self-start">
         Categories, tags and templates
       </Link>
-      <Link href="/settings/rules" className="text-primary justify-self-start underline underline-offset-4">
+      <Link href="/settings/rules" className="text-link justify-self-start">
         Rules
       </Link>
       <section className="grid justify-items-start gap-2">
         <h2 className="font-display text-h3">Your data</h2>
-        <a href="/api/export/all" className="text-primary underline underline-offset-4">
+        <a href="/api/export/all" className="text-link">
           Download everything (JSON)
         </a>
       </section>

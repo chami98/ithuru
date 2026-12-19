@@ -1,6 +1,6 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { PlanTabs } from "@/components/plan-tabs";
 import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/domain/dates";
@@ -15,13 +15,14 @@ export default async function GoalsPage() {
   const goals = await repos.goals.list();
   return (
     <div className="grid gap-5">
-      <PlanTabs current="goals" />
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-h1">Goals</h1>
-        <Button asChild>
-          <Link href="/goals/new">New goal</Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Goals"
+        action={
+          <Button asChild>
+            <Link href="/goals/new">New goal</Link>
+          </Button>
+        }
+      />
       {goals.length === 0 ? (
         <EmptyState title="No goals yet" body="An emergency fund, a trip or a new phone: see what to save each month." href="/goals/new" action="Set a goal" />
       ) : (

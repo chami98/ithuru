@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,8 +19,8 @@ export default async function CategoriesPage() {
   const active = all.filter((c) => !c.archivedAt);
 
   return (
-    <div className="grid gap-8">
-      <h1 className="font-display text-h1">Categories and tags</h1>
+    <div className="max-w-form mx-auto grid w-full gap-8">
+      <PageHeader title="Categories and tags" back={{ href: "/settings", label: "Settings" }} />
 
       <form action={addCategory} className="bg-card grid gap-3 rounded-xl border p-4">
         <h2 className="font-display text-h3">New category</h2>
@@ -95,7 +96,7 @@ export default async function CategoriesPage() {
           {items.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {hint}{" "}
-              <Link href="/transactions" className="text-primary underline underline-offset-4">
+              <Link href="/transactions" className="text-link">
                 Go to transactions
               </Link>
             </p>

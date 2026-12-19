@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { Amount } from "@/components/money";
@@ -14,14 +15,16 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="grid gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-h1">{archived ? "Archived accounts" : "Accounts"}</h1>
-        {!archived && (
-          <Button asChild>
-            <Link href="/accounts/new">Add account</Link>
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title={archived ? "Archived accounts" : "Accounts"}
+        action={
+          !archived && (
+            <Button asChild>
+              <Link href="/accounts/new">Add account</Link>
+            </Button>
+          )
+        }
+      />
       {accounts.length === 0 ? (
         archived ? (
           <EmptyState title="Nothing archived" body="Archived accounts appear here." href="/accounts" action="Back to accounts" />

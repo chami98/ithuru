@@ -120,15 +120,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <p className="flex flex-wrap gap-4 text-sm">
         {mode === "sign-in" ? (
           <>
-            <Link className="text-primary underline underline-offset-4" href="/sign-up">
+            <Link className="text-link" href="/sign-up">
               Create an account
             </Link>
-            <Link className="text-primary underline underline-offset-4" href="/forgot-password">
+            <Link className="text-link" href="/forgot-password">
               Forgot password?
             </Link>
           </>
         ) : (
-          <Link className="text-primary underline underline-offset-4" href="/sign-in">
+          <Link className="text-link" href="/sign-in">
             Back to sign in
           </Link>
         )}

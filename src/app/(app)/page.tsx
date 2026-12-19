@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { formatDate } from "@/domain/dates";
 import { formatMoney } from "@/domain/money";
 import { budgetStatus } from "@/lib/budget-text";
@@ -16,7 +17,7 @@ export default async function HomePage() {
   if (!safe.hasAccounts) {
     return (
       <div className="grid gap-6">
-        <h1 className="font-display text-h1">Home</h1>
+        <PageHeader title="Home" />
         <EmptyState title="Start with an account" body="Add your wallet or bank account so we can work out what is safe to spend." href="/accounts/new" action="Add an account" />
       </div>
     );
@@ -56,7 +57,7 @@ export default async function HomePage() {
             ? `Until ${safe.nextIncome.name} on ${formatDate(safe.nextIncome.date)}.`
             : `Until ${formatDate(safe.windowEnd)}, the end of your budget month.`}{" "}
           {!safe.nextIncome && (
-            <Link href="/bills/new" className="text-primary underline underline-offset-4">
+            <Link href="/bills/new" className="text-link">
               Add your salary
             </Link>
           )}
@@ -131,7 +132,7 @@ export default async function HomePage() {
         {safe.upcoming.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No bills due.{" "}
-            <Link href="/bills/new" className="text-primary underline underline-offset-4">
+            <Link href="/bills/new" className="text-link">
               Add a recurring bill
             </Link>
           </p>
@@ -177,17 +178,17 @@ export default async function HomePage() {
           })}
         </ul>
         {recent.length === 0 && (
-          <Link href="/transactions/new" className="text-primary text-sm underline underline-offset-4">
+          <Link href="/transactions/new" className="text-link text-sm">
             Add your first transaction
           </Link>
         )}
       </section>
 
       <p className="flex gap-4 text-sm">
-        <Link href="/reports" className="text-primary underline underline-offset-4">
+        <Link href="/reports" className="text-link">
           Reports
         </Link>
-        <Link href={`/review/${safe.lastMonth}`} className="text-primary underline underline-offset-4">
+        <Link href={`/review/${safe.lastMonth}`} className="text-link">
           Last month’s review
         </Link>
       </p>

@@ -1,9 +1,12 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 
 export const metadata = { title: "More" };
 
 const LINKS = [
   ["/accounts", "Accounts"],
+  ["/goals", "Goals"],
+  ["/bills", "Bills"],
   ["/reports", "Reports"],
   ["/import", "Import a file"],
   ["/inbox", "Paste a bank message"],
@@ -15,8 +18,8 @@ const LINKS = [
 
 export default function MorePage() {
   return (
-    <div className="grid gap-5">
-      <h1 className="font-display text-h1">More</h1>
+    <div className="max-w-form mx-auto grid w-full gap-5">
+      <PageHeader title="More" />
       <ul className="bg-card divide-y rounded-xl border">
         {LINKS.map(([href, label]) => (
           <li key={href}>

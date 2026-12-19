@@ -33,9 +33,9 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
   }
 
   return (
-    <div className="grid gap-8">
+    <div className="max-w-form mx-auto grid w-full gap-8">
       <header className="grid gap-2">
-        <Link href="/budgets" className="text-primary text-sm underline underline-offset-4">
+        <Link href="/budgets" className="text-link text-sm">
           All budgets
         </Link>
         <h1 className="font-display text-h1">{budget.name}</h1>

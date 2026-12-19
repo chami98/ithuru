@@ -15,12 +15,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#main" className="bg-card sr-only z-30 rounded p-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
-      <Nav />
+      <Nav user={{ name: user.name, email: user.email }} />
       <QuickAdd context={context} userId={user.id} />
       <Toaster position="top-center" closeButton />
-      <main id="main" className="mx-auto max-w-3xl px-4 pt-6 pb-28 md:ml-56 md:px-8 md:pb-8 lg:mx-auto lg:pl-8">
-        <OfflineSync userId={user.id} timezone={settings.timezone} context={context} />
-        {children}
+      <main id="main" className="pb-28 md:ml-(--nav-width)">
+        <div className="max-w-page mx-auto px-4 pt-6 md:px-6 lg:px-8 xl:px-10">
+          <OfflineSync userId={user.id} timezone={settings.timezone} context={context} />
+          {children}
+        </div>
       </main>
     </>
   );

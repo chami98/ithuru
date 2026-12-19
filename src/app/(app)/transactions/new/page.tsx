@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { v7 as uuidv7 } from "uuid";
 import { EmptyState } from "@/components/empty-state";
 import { TransactionForm, type TransactionValues } from "@/components/transaction-form";
@@ -34,8 +35,8 @@ export default async function NewTransactionPage({ searchParams }: { searchParam
   };
 
   return (
-    <div className="grid gap-6">
-      <h1 className="font-display text-h1">New transaction</h1>
+    <div className="max-w-form mx-auto grid w-full gap-6">
+      <PageHeader title="New transaction" back={{ href: "/transactions", label: "All transactions" }} />
       {templates.length > 0 && (
         <nav aria-label="Templates" className="flex flex-wrap gap-2">
           {templates.map((t) => (
