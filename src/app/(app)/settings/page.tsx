@@ -72,7 +72,7 @@ export default async function SettingsPage() {
           Removes your sign-in, transactions, receipts and plans. This cannot be undone, so download your data first.
         </p>
         <details>
-          <summary className="text-destructive min-h-8 cursor-pointer text-sm font-medium">I want to delete my account</summary>
+          <summary className="text-destructive min-h-8 pointer-coarse:min-h-10 cursor-pointer text-sm font-medium">I want to delete my account</summary>
           <div className="mt-3">
             <DeleteAccount email={user.email} />
           </div>

@@ -131,7 +131,7 @@ export default async function HomePage() {
             ))}
           </dl>
           <details>
-            <summary className="text-primary min-h-8 cursor-pointer text-sm font-medium">How this was worked out</summary>
+            <summary className="text-primary cursor-pointer py-1 text-sm font-medium">How this was worked out</summary>
             <div className="mt-2 grid text-sm">
               {lines.map((line) => (
                 <details key={line.label} className="border-t py-2">
@@ -145,7 +145,7 @@ export default async function HomePage() {
                     {line.items.length === 0 && <li>Nothing</li>}
                     {line.items.map((item, i) => (
                       <li key={i}>
-                        <Link href={item.href} className="flex justify-between gap-3 underline-offset-4 hover:underline">
+                        <Link href={item.href} className="flex justify-between gap-3 underline-offset-4 hover:underline pointer-coarse:min-h-10 pointer-coarse:items-center">
                           <span>{item.label}</span>
                           <span className="amount">{money(item.amountMinor)}</span>
                         </Link>
@@ -241,14 +241,14 @@ export default async function HomePage() {
         </HomeSection>
       </div>
 
-      <p className="flex gap-4 text-sm">
+      <div className="flex gap-4 text-sm">
         <Link href="/reports" className="text-link">
           Reports
         </Link>
         <Link href={`/review/${safe.lastMonth}`} className="text-link">
           Last month’s review
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

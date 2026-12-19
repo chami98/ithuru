@@ -60,7 +60,7 @@ export default async function CategoriesPage() {
               return (
                 <li key={id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                   <details className="min-w-0 flex-1">
-                    <summary className="min-h-8 cursor-pointer">
+                    <summary className="min-h-8 pointer-coarse:min-h-10 cursor-pointer">
                       {label}
                       {category.archivedAt && <span className="text-muted-foreground"> (archived)</span>}
                     </summary>

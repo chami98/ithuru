@@ -72,7 +72,7 @@ export function DataForm({
               {f.hint && <p className="text-muted-foreground text-sm">{f.hint}</p>}
               <div className="bg-card grid max-h-56 gap-x-3 overflow-y-auto rounded-md border p-2 sm:grid-cols-2" tabIndex={0}>
                 {f.options!.map((o) => (
-                  <label key={o.value} className="flex min-h-9 items-center gap-2 text-sm">
+                  <label key={o.value} className="flex min-h-9 items-center gap-2 text-sm pointer-coarse:min-h-10">
                     <input
                       type="checkbox"
                       name={f.name}

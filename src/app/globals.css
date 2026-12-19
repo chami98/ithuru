@@ -158,6 +158,34 @@
   text-underline-offset: 4px;
 }
 
+/* On touch screens everything that can be tapped is at least 40px tall. In the base layer, so a larger size on an element still wins. */
+@layer base {
+  @media (pointer: coarse) {
+    button,
+    select,
+    textarea,
+    summary,
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    [data-slot="button"] {
+      min-height: 2.5rem;
+    }
+    button,
+    [data-slot="button"] {
+      min-width: 2.5rem;
+    }
+    summary {
+      align-content: center;
+    }
+    /* Links that stand on their own; ones inside a sentence keep the line height. */
+    a.text-link:not(p > a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.5rem;
+      min-width: 2.5rem;
+    }
+  }
+}
+
 /* Sidebar: icons only on medium screens, full on large, unless the person chose otherwise. */
 :root {
   --nav-width: 4.5rem;
