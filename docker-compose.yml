@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ithuru
+      POSTGRES_PASSWORD: ithuru
+      POSTGRES_DB: ithuru
+    ports:
+      - "127.0.0.1:54340:5432"
+    volumes:
+      - ithuru-db:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ithuru -d ithuru_test"]
+      interval: 2s
+      retries: 30
+volumes:
+  ithuru-db:
