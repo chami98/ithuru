@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Ithuru",
     short_name: "Ithuru",
-    description: "Know how much you can safely spend today.",
+    description: "See the money in all your accounts at a glance.",
     start_url: "/",
     display: "standalone",
     background_color: BRAND.paper,

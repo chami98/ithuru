@@ -9,6 +9,8 @@ import { formatDate } from "@/domain/dates";
 import { goalProgress } from "@/domain/goals";
 import { formatMoney } from "@/domain/money";
 import { addDays } from "@/domain/text";
+import { isLiability } from "@/domain/accounts";
+import { toBase } from "@/domain/currency";
 import { budgetStatus } from "@/lib/budget-text";
 import { describeRow } from "@/lib/describe";
 import { budgetOverview } from "@/server/planning";
@@ -24,7 +26,9 @@ export default async function HomePage() {
   const { repos, settings, today, user } = await requireUser();
   const safe = await loadSafeToSpend();
   const money = (minor: bigint) => formatMoney({ minor, currency: safe.currency });
-  const [budgets, goals, rules, recent, ...entered] = await Promise.all([
+  const [accounts, rates, budgets, goals, rules, recent, ...entered] = await Promise.all([
+    repos.accounts.list(today),
+    repos.settings.rates(),
     budgetOverview(),
     repos.goals.list(),
     repos.recurring.rules(),
@@ -44,13 +48,13 @@ export default async function HomePage() {
     return (
       <div className="grid gap-6">
         <PageHeader title="Home" />
-        <section aria-labelledby="safe-title" className="bg-card grid gap-3 rounded-xl border p-5 md:p-6">
-          <h2 id="safe-title" className="text-muted-foreground text-sm font-medium">
-            Safe to spend today
+        <section aria-labelledby="balance-title" className="bg-card grid gap-3 rounded-xl border p-5 md:p-6">
+          <h2 id="balance-title" className="text-muted-foreground text-sm font-medium">
+            Total available balance
           </h2>
           <p className="font-display amount text-display text-subtle-foreground">{money(0n).replace(/[\d.,]+$/, "—")}</p>
           <p className="max-w-form text-sm">
-            What you have, less upcoming bills, budget commitments and goal contributions, shared over the days until you are paid.
+            Everything in your cash, bank and savings accounts, added up.
           </p>
           <Button asChild size="lg" className="justify-self-start">
             <Link href="/accounts/new">Add an account</Link>
@@ -61,21 +65,18 @@ export default async function HomePage() {
     );
   }
 
-  const lines = [
-    { label: "In spendable accounts", sign: "", total: safe.totals.money, items: safe.items.money },
-    { label: "Owed on credit cards", sign: "−", total: safe.totals.cards, items: safe.items.cards },
-    { label: "Bills still to pay", sign: "−", total: safe.totals.bills, items: safe.items.bills },
-    { label: "Goal money still to save", sign: "−", total: safe.totals.goalsDue, items: safe.items.goalsDue },
-    { label: "Set aside for goals", sign: "−", total: safe.totals.setAside, items: safe.items.setAside },
-    { label: "Reserved by budgets", sign: "−", total: safe.totals.reserved, items: safe.items.reserved },
-  ];
-  // The same figures as the full list, added up into four.
-  const summary = [
-    { label: "Balance after cards", value: money(safe.totals.money - safe.totals.cards) },
-    { label: "Upcoming bills", value: `− ${money(safe.totals.bills)}` },
-    { label: "Budget commitments", value: `− ${money(safe.totals.reserved)}` },
-    { label: "Goal contributions", value: `− ${money(safe.totals.goalsDue + safe.totals.setAside)}` },
-  ];
+  // What is there to use: every open account except the ones that are money owed.
+  const missingRates = new Set<string>();
+  const inBase = (minor: bigint, currency: string) => {
+    const value = toBase(minor, currency, safe.currency, rates);
+    if (value === null) missingRates.add(currency);
+    return value ?? 0n;
+  };
+  const held = accounts.filter((a) => !isLiability(a.type));
+  const total = held.reduce((sum, a) => sum + inBase(a.balanceMinor, a.currency), 0n);
+  const owed = accounts
+    .filter((a) => isLiability(a.type) && a.balanceMinor < 0n)
+    .reduce((sum, a) => sum + inBase(-a.balanceMinor, a.currency), 0n);
   const bills = safe.upcoming.filter((o) => o.kind !== "income" && o.dueDate <= addDays(safe.today, 7));
   const order = { over: 0, near: 1 } as Record<string, number>;
   const paced = [...budgets].sort((a, b) => (order[a.progress.state] ?? 2) - (order[b.progress.state] ?? 2)).slice(0, 4);
@@ -84,36 +85,21 @@ export default async function HomePage() {
     <div className="grid gap-6">
       <PageHeader title="Home" />
 
-      <section className="bg-card grid gap-6 rounded-xl border p-5 md:p-6 lg:grid-cols-2">
-        <div className="grid content-start gap-2" aria-labelledby="safe-title" role="group">
-          <h2 id="safe-title" className="text-muted-foreground text-sm font-medium">
-            Safe to spend today
+      <section aria-labelledby="balance-title" className="bg-card grid gap-6 rounded-xl border p-5 md:p-6 lg:grid-cols-2">
+        <div className="grid content-start gap-2">
+          <h2 id="balance-title" className="text-muted-foreground text-sm font-medium">
+            Total available balance
           </h2>
-          <p className="font-display amount text-display break-words">
-            <CountUp minor={safe.todayMinor.toString()} currency={safe.currency} />
+          <p className="font-display amount text-h1 sm:text-display break-words">
+            <CountUp minor={total.toString()} currency={safe.currency} />
           </p>
-          {safe.shortfallMinor > 0n ? (
-            <p className="text-destructive font-medium">⚠ Short by {money(safe.shortfallMinor)} before {formatDate(safe.windowEnd)}</p>
-          ) : safe.overTodayMinor > 0n ? (
-            <p className="text-warning font-medium">⚠ {money(safe.overTodayMinor)} over today’s share</p>
-          ) : (
-            <p className="font-medium">
-              ✓ {money(safe.freeMinor)} is free for {safe.days} {safe.days === 1 ? "day" : "days"}
-            </p>
-          )}
           <p className="text-muted-foreground text-sm">
-            {safe.nextIncome
-              ? `Until ${safe.nextIncome.name} on ${formatDate(safe.nextIncome.date)}.`
-              : `Until ${formatDate(safe.windowEnd)}, the end of your budget month.`}{" "}
-            {!safe.nextIncome && (
-              <Link href="/bills/new" className="text-link">
-                Add your salary
-              </Link>
-            )}
+            Across {held.length} {held.length === 1 ? "account" : "accounts"}.
+            {owed > 0n && ` You also owe ${money(owed)} on cards and loans, not taken off this total.`}
           </p>
-          {safe.missingRates.length > 0 && (
+          {missingRates.size > 0 && (
             <p className="text-warning text-sm font-medium">
-              ⚠ {safe.missingRates.join(", ")} amounts are not counted.{" "}
+              ⚠ {[...missingRates].join(", ")} amounts are not counted.{" "}
               <Link href="/settings" className="underline underline-offset-4">
                 Add an exchange rate
               </Link>
@@ -121,51 +107,16 @@ export default async function HomePage() {
           )}
         </div>
 
-        <div className="grid content-start gap-3">
-          <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
-            {summary.map((s) => (
-              <div key={s.label} className="contents">
-                <dt className="text-muted-foreground">{s.label}</dt>
-                <dd className="amount text-right">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <details>
-            <summary className="text-primary cursor-pointer py-1 text-sm font-medium">How this was worked out</summary>
-            <div className="mt-2 grid text-sm">
-              {lines.map((line) => (
-                <details key={line.label} className="border-t py-2">
-                  <summary className="flex cursor-pointer justify-between gap-3">
-                    <span>
-                      {line.sign} {line.label}
-                    </span>
-                    <span className="amount">{money(line.total)}</span>
-                  </summary>
-                  <ul className="text-muted-foreground mt-1 grid gap-1 pl-4">
-                    {line.items.length === 0 && <li>Nothing</li>}
-                    {line.items.map((item, i) => (
-                      <li key={i}>
-                        <Link href={item.href} className="flex justify-between gap-3 underline-offset-4 hover:underline pointer-coarse:min-h-10 pointer-coarse:items-center">
-                          <span>{item.label}</span>
-                          <span className="amount">{money(item.amountMinor)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ))}
-              <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-t pt-2 font-medium">
-                <dt>Free until {formatDate(safe.windowEnd)}</dt>
-                <dd className="amount">{money(safe.freeMinor)}</dd>
-                <dt>Already spent today from free money</dt>
-                <dd className="amount">{money(safe.spentTodayMinor)}</dd>
-              </dl>
-              <p className="text-muted-foreground mt-2">
-                Today = (free + spent today) ÷ {safe.days} days − spent today. Income you have not received yet is not counted.
-              </p>
-            </div>
-          </details>
-        </div>
+        <ul className="content-start divide-y text-sm">
+          {held.map((a) => (
+            <li key={a.id}>
+              <Link href={`/accounts/${a.id}`} className="hover:bg-surface-2 flex justify-between gap-3 rounded-md px-2 py-2 pointer-coarse:min-h-10">
+                <span className="min-w-0 truncate">{a.name}</span>
+                <span className="amount shrink-0">{formatMoney({ minor: a.balanceMinor, currency: a.currency })}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <SetupChecklist steps={steps} userId={user.id} />

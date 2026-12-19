@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { checkScreen, signUp } from "./helpers";
 
-test("safe to spend, reports and month review", async ({ page }, info) => {
+test("balance, reports and month review", async ({ page }, info) => {
   const project = info.project.name;
   await signUp(page);
   await page.goto("/accounts/new");
@@ -23,14 +23,8 @@ test("safe to spend, reports and month review", async ({ page }, info) => {
   await field.fill("1200 lunch bank");
   await field.press("Enter");
 
-  // 100,000 − 1,200 spent − 4,990 due = 93,810 free; over 19–31 Dec that is (93,810 + 1,200) / 13 − 1,200.
-  const days = Number((await page.getByText(/is free for \d+ days?/).textContent())!.match(/for (\d+)/)![1]);
-  const expected = Math.floor((9501000 / days) - 120000) / 100;
-  await expect(page.getByText("Rs 93,810.00 is free")).toBeVisible();
-  await expect(page.locator("#safe-title + p")).toHaveText(`Rs ${expected.toLocaleString("en", { minimumFractionDigits: 2 })}`);
-  await page.getByText("How this was worked out").click();
-  await page.getByText("− Bills still to pay").click();
-  await expect(page.getByRole("link", { name: /Internet \(due/ })).toBeVisible();
+  // 100,000 − 1,200 spent; the bill is not paid yet, so it is still in the account.
+  await expect(page.locator("#balance-title + p:visible")).toHaveText("Rs 98,800.00");
   await checkScreen(page, "home", project);
 
   await page.goto("/reports");

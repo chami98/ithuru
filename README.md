@@ -1,6 +1,6 @@
 # Ithuru
 
-A personal finance app that answers one question first: how much can I safely spend today?
+A personal finance app that answers one question first: how much money do I have across my accounts?
 *Ithuru* (ඉතුරු) means "what's left over". See [PLAN.md](PLAN.md) for the design.
 
 ## Setup
@@ -40,7 +40,7 @@ development database. `docker compose down -v` empties it.
 
 - Press **N** anywhere, or tap **Add**, then type `450 lunch cash`, `salary +85000 bank` or `5000 bank to cash`.
   "cash" and "bank" are the short names you give accounts.
-- **Home** shows what is safe to spend today and how that was worked out.
+- **Home** shows the total balance across your cash, bank and savings accounts.
 - **Import** takes `.csv` and `.xlsx` (not `.xls`), up to 2000 rows and 2 MB.
 - **Paste a bank message** reads the text in your browser. It was written without real samples from any
   bank, so check each draft.

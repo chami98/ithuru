@@ -10,7 +10,7 @@ const display = Fraunces({ subsets: ["latin"], variable: "--font-display-face" }
 
 export const metadata: Metadata = {
   title: { default: "Ithuru", template: "%s · Ithuru" },
-  description: "Know how much you can safely spend today.",
+  description: "See the money in all your accounts at a glance.",
   icons: { icon: "/icons/192.png", apple: "/icons/apple.png" },
   appleWebApp: { capable: true, title: "Ithuru" },
 };

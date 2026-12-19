@@ -33,7 +33,7 @@ test("installable, offline entry syncs once, subscriptions, export and delete", 
   await checkScreen(page, "offline", project);
 
   await context.setOffline(false);
-  await expect(page.getByRole("heading", { name: "Safe to spend today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Total available balance" })).toBeVisible();
   await expect(page.getByText("waiting to sync")).toHaveCount(0);
   await page.goto("/transactions");
   await page.reload();
