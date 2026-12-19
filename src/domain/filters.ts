@@ -14,13 +14,13 @@ export function filtersFromParams(p: FilterParams, categories: CategoryNode[], b
   const uuid = (v?: string) => (v && UUID.test(v) ? v : undefined);
   const date = (v?: string) => (v && DATE.test(v) && !Number.isNaN(Date.parse(v)) ? v : undefined);
   const amount = (v?: string) => (v ? (parseAmount(v, baseCurrency) ?? undefined) : undefined);
-  const category = uuid(p.category);
+  const chosen = (p.category ?? "").split(",").filter((c) => UUID.test(c));
   return {
     q: p.q?.trim().slice(0, 100) || undefined,
     from: date(p.from),
     to: date(p.to),
     accountId: uuid(p.account),
-    categoryIds: category ? withDescendants(category, categories) : undefined,
+    categoryIds: chosen.length ? chosen.flatMap((c) => withDescendants(c, categories)) : undefined,
     kind: KINDS.find((k) => k === p.kind),
     tagId: uuid(p.tag),
     status: STATUSES.find((s) => s === p.status),

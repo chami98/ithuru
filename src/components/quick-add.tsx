@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { v7 as uuidv7 } from "uuid";
 import { quickAdd } from "@/app/(app)/transactions/actions";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ export function QuickAdd({ context }: { context: QuickContext }) {
       );
       if (result.error) return setError(result.error);
       undoToast(`Added ${formatMoney({ minor: amount, currency: account.currency })}`, [id], "remove");
+      for (const a of result.alerts ?? []) toast.warning(`${a.name} budget has reached ${a.threshold}%`, { duration: 10_000 });
       reset();
       dialog.current?.close();
     });

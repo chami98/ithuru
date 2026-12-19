@@ -1,17 +1,51 @@
 "use client";
 
-import { ArrowLeftRight, House, Plus, Settings, Wallet } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Ellipsis, House, PiggyBank, Plus, Settings, Target, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { openQuickAdd } from "@/components/quick-add";
 import { cn } from "@/lib/utils";
 
-const ITEMS = [
+type Item = { href: string; label: string; icon: typeof House; also?: string[] };
+
+const DESKTOP: Item[] = [
   { href: "/", label: "Home", icon: House },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/accounts", label: "Accounts", icon: Wallet },
+  { href: "/budgets", label: "Budgets", icon: PiggyBank },
+  { href: "/goals", label: "Goals", icon: Target },
+  { href: "/bills", label: "Bills", icon: CalendarDays },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+/** Two either side of the Add button. */
+const MOBILE: Item[] = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/budgets", label: "Plan", icon: PiggyBank, also: ["/goals", "/bills"] },
+  { href: "/more", label: "More", icon: Ellipsis, also: ["/accounts", "/settings"] },
+];
+
+function isActive(path: string, { href, also = [] }: Item) {
+  return href === "/" ? path === "/" : [href, ...also].some((p) => path.startsWith(p));
+}
+
+function NavLink({ item, path }: { item: Item; path: string }) {
+  const active = isActive(path, item);
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "focus-visible:ring-ring flex min-h-14 flex-col items-center justify-center gap-1 text-xs outline-none focus-visible:ring-2 md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
+        active ? "text-primary md:bg-accent md:text-accent-foreground font-semibold underline underline-offset-4 md:no-underline" : "text-muted-foreground",
+      )}
+    >
+      <Icon className="size-5" aria-hidden />
+      {item.label}
+    </Link>
+  );
+}
 
 export function Nav() {
   const path = usePathname();
@@ -21,26 +55,20 @@ export function Nav() {
       className="bg-card fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:p-4"
     >
       <p className="font-display mb-6 hidden px-3 text-2xl md:block">Ithuru</p>
-      <ul className="flex justify-around md:flex-col md:gap-1">
-        {ITEMS.map(({ href, label, icon: Icon }, i) => {
-          const active = href === "/" ? path === "/" : path.startsWith(href);
-          return (
-            <li key={href} className={cn("flex-1 md:flex-none", i >= 2 && "order-3 md:order-none")}>
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "focus-visible:ring-ring flex min-h-14 flex-col items-center justify-center gap-1 text-xs outline-none focus-visible:ring-2 md:min-h-10 md:flex-row md:justify-start md:gap-3 md:rounded-md md:px-3 md:text-sm",
-                  active ? "text-primary md:bg-accent md:text-accent-foreground font-semibold underline underline-offset-4 md:no-underline" : "text-muted-foreground",
-                )}
-              >
-                <Icon className="size-5" aria-hidden />
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-        <li className="order-2 flex-1 md:hidden">
+      <ul className="hidden md:grid md:gap-1">
+        {DESKTOP.map((item) => (
+          <li key={item.href}>
+            <NavLink item={item} path={path} />
+          </li>
+        ))}
+      </ul>
+      <ul className="grid grid-cols-5 md:hidden">
+        {MOBILE.slice(0, 2).map((item) => (
+          <li key={item.href}>
+            <NavLink item={item} path={path} />
+          </li>
+        ))}
+        <li>
           <button
             type="button"
             onClick={openQuickAdd}
@@ -52,6 +80,11 @@ export function Nav() {
             Add
           </button>
         </li>
+        {MOBILE.slice(2).map((item) => (
+          <li key={item.href}>
+            <NavLink item={item} path={path} />
+          </li>
+        ))}
       </ul>
     </nav>
   );

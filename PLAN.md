@@ -2,7 +2,7 @@
 
 *Ithuru* (ඉතුරු) means "what's left over". The app answers one question first: **how much can I safely spend today?**
 
-Status: **approved**. Phases 1 and 2 are built.
+Status: **approved**. Phases 1 to 3 are built.
 
 ---
 
@@ -175,7 +175,7 @@ These become tests, starting with the worked example.
 - **Budget pace**: spent compared with the share of the period that has passed.
 - **Forecast**: spent + bills still due + (day-to-day daily average × days left). In the first week it leans on previous periods.
 - **Rollover**: unused money carries forward, computed from history.
-- **Goals**: required monthly = remaining ÷ months left, rounded up. Projected finish uses the last three months of contributions.
+- **Goals**: required monthly = remaining ÷ months left, rounded up. Projected finish uses the average of up to the last three months of contributions (at least one month).
 - **Category learning**: your rules win; otherwise the most frequent and recent choice for that payee or words. No external service.
 - **Subscriptions**: the same payee at least three times, at a regular interval, with amounts within 10%. You confirm before it becomes recurring.
 - **Duplicates**: same account and amount, dates within two days, similar payee. Flagged, never removed automatically.

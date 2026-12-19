@@ -146,7 +146,7 @@ async function addTags(tx: Tx, userId: string, transactionId: string, names: str
   }
 }
 
-async function write(
+export async function writeTransaction(
   tx: Tx,
   userId: string,
   id: string,
@@ -224,7 +224,7 @@ export function transactionsRepo(userId: string) {
       return withUser(userId, async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${id}))`);
         const [existing] = await tx.select({ id: transactions.id }).from(transactions).where(own([id]));
-        if (!existing) await write(tx, userId, id, input, { ...options, isNew: true });
+        if (!existing) await writeTransaction(tx, userId, id, input, { ...options, isNew: true });
         return id;
       });
     },
@@ -236,7 +236,7 @@ export function transactionsRepo(userId: string) {
         if (current.kind === "opening" || current.kind === "adjustment") {
           throw new InvalidTransactionError("kind", "Balance entries cannot be edited. Delete it and reconcile again.");
         }
-        await write(tx, userId, id, input, { isNew: false });
+        await writeTransaction(tx, userId, id, input, { isNew: false });
       });
     },
 

@@ -1,5 +1,8 @@
 import "server-only";
 import { accountsRepo } from "./accounts";
+import { budgetsRepo } from "./budgets";
+import { goalsRepo } from "./goals";
+import { recurringRepo } from "./recurring";
 import { categoriesRepo } from "./categories";
 import { libraryRepo } from "./library";
 import { transactionsRepo } from "./transactions";
@@ -11,6 +14,9 @@ export function reposFor(userId: string) {
   if (!UUID.test(userId)) throw new Error("A signed-in user is required");
   return {
     accounts: accountsRepo(userId),
+    budgets: budgetsRepo(userId),
+    goals: goalsRepo(userId),
+    recurring: recurringRepo(userId),
     categories: categoriesRepo(userId),
     library: libraryRepo(userId),
     settings: settingsRepo(userId),

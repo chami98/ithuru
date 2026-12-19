@@ -75,7 +75,7 @@ export async function saveTransaction(id: string | null, _: FormState, data: For
 }
 
 export async function quickAdd(id: string, input: TransactionInput, tokens: string[]) {
-  const { repos } = await requireUser();
+  const { repos, settings, today } = await requireUser();
   try {
     await repos.transactions.create(input, {
       id: z.uuid().parse(id),
@@ -88,7 +88,7 @@ export async function quickAdd(id: string, input: TransactionInput, tokens: stri
     throw e;
   }
   refresh();
-  return {};
+  return { alerts: await repos.budgets.newAlerts(today, settings.monthStartDay) };
 }
 
 export async function removeTransactions(list: string[]) {
