@@ -40,7 +40,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ month: 
 
   return (
     <div className="grid gap-5">
-      <h1 className="font-display text-3xl">Month review</h1>
+      <h1 className="font-display text-h1">Month review</h1>
       <p className="text-muted-foreground text-sm">
         {formatDate(current.start)} to {formatDate(current.end)}
         {current.end >= today && " · this month is still going"}

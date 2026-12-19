@@ -12,7 +12,7 @@ export default async function RulesPage() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="font-display text-3xl">Rules</h1>
+        <h1 className="font-display text-h1">Rules</h1>
         <p className="text-muted-foreground text-sm">
           Applied to quick add, pasted messages and imports. The matching rule with the lowest number wins.
         </p>
@@ -45,7 +45,7 @@ export default async function RulesPage() {
         </ul>
       )}
       <section className="grid gap-3">
-        <h2 className="font-display text-xl">{rules.length ? "Add another" : "Add your first rule"}</h2>
+        <h2 className="font-display text-h3">{rules.length ? "Add another" : "Add your first rule"}</h2>
         <DataForm
           key={rules.length}
           action={addRule}

@@ -35,7 +35,7 @@ export default async function NewTransactionPage({ searchParams }: { searchParam
 
   return (
     <div className="grid gap-6">
-      <h1 className="font-display text-3xl">New transaction</h1>
+      <h1 className="font-display text-h1">New transaction</h1>
       {templates.length > 0 && (
         <nav aria-label="Templates" className="flex flex-wrap gap-2">
           {templates.map((t) => (

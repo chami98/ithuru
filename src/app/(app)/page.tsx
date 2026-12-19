@@ -16,7 +16,7 @@ export default async function HomePage() {
   if (!safe.hasAccounts) {
     return (
       <div className="grid gap-6">
-        <h1 className="font-display text-3xl">Home</h1>
+        <h1 className="font-display text-h1">Home</h1>
         <EmptyState title="Start with an account" body="Add your wallet or bank account so we can work out what is safe to spend." href="/accounts/new" action="Add an account" />
       </div>
     );
@@ -41,11 +41,11 @@ export default async function HomePage() {
         <h2 id="safe-title" className="text-muted-foreground text-sm font-medium">
           Safe to spend today
         </h2>
-        <p className="font-display amount text-5xl break-words">{money(safe.todayMinor)}</p>
+        <p className="font-display amount text-display break-words">{money(safe.todayMinor)}</p>
         {safe.shortfallMinor > 0n ? (
           <p className="text-destructive font-medium">⚠ Short by {money(safe.shortfallMinor)} before {formatDate(safe.windowEnd)}</p>
         ) : safe.overTodayMinor > 0n ? (
-          <p className="font-medium">⚠ {money(safe.overTodayMinor)} over today’s share</p>
+          <p className="text-warning font-medium">⚠ {money(safe.overTodayMinor)} over today’s share</p>
         ) : (
           <p className="text-sm">
             ✓ {money(safe.freeMinor)} is free for {safe.days} {safe.days === 1 ? "day" : "days"}
@@ -62,7 +62,7 @@ export default async function HomePage() {
           )}
         </p>
         {safe.missingRates.length > 0 && (
-          <p className="text-sm font-medium">
+          <p className="text-warning text-sm font-medium">
             ⚠ {safe.missingRates.join(", ")} amounts are not counted.{" "}
             <Link href="/settings" className="underline underline-offset-4">
               Add an exchange rate
@@ -109,7 +109,7 @@ export default async function HomePage() {
 
       {alerts.length > 0 && (
         <section className="grid gap-2">
-          <h2 className="font-display text-xl">Budgets to watch</h2>
+          <h2 className="font-display text-h3">Budgets to watch</h2>
           <ul className="bg-card divide-y rounded-xl border">
             {alerts.map(({ budget, progress }) => (
               <li key={budget.id}>
@@ -127,7 +127,7 @@ export default async function HomePage() {
       )}
 
       <section className="grid gap-2">
-        <h2 className="font-display text-xl">Next two weeks</h2>
+        <h2 className="font-display text-h3">Next two weeks</h2>
         {safe.upcoming.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No bills due.{" "}
@@ -159,7 +159,7 @@ export default async function HomePage() {
       </section>
 
       <section className="grid gap-2">
-        <h2 className="font-display text-xl">Recent</h2>
+        <h2 className="font-display text-h3">Recent</h2>
         <ul className="bg-card divide-y rounded-xl border">
           {recent.map((r) => {
             const text = describeRow(r);

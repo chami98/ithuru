@@ -16,7 +16,7 @@ export default async function BudgetsPage() {
     <div className="grid gap-5">
       <PlanTabs current="budgets" />
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">Budgets</h1>
+        <h1 className="font-display text-h1">Budgets</h1>
         <Button asChild>
           <Link href="/budgets/new">New budget</Link>
         </Button>

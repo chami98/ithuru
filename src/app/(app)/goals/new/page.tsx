@@ -10,7 +10,7 @@ export default async function NewGoalPage() {
   const accounts = await repos.accounts.list(today);
   return (
     <div className="grid gap-5">
-      <h1 className="font-display text-3xl">New goal</h1>
+      <h1 className="font-display text-h1">New goal</h1>
       <DataForm action={saveGoal.bind(null, null)} fields={goalFields(accounts, settings.baseCurrency)} submitLabel="Create goal" />
     </div>
   );

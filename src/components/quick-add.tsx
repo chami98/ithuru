@@ -113,7 +113,7 @@ export function QuickAdd({ context, userId }: { context: QuickContext; userId: s
         className="bg-card text-foreground m-auto mt-[8vh] w-[min(32rem,calc(100vw-2rem))] rounded-xl border p-5 shadow-xl backdrop:bg-black/50"
       >
         <form onSubmit={save} className="grid gap-4">
-          <h2 id="quick-add-title" className="font-display text-2xl">
+          <h2 id="quick-add-title" className="font-display text-h2">
             Quick add
           </h2>
           <Input

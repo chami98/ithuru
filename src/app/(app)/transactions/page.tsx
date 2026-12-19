@@ -63,7 +63,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">Transactions</h1>
+        <h1 className="font-display text-h1">Transactions</h1>
         <Button asChild>
           <Link href="/transactions/new">New transaction</Link>
         </Button>

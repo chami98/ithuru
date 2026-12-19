@@ -63,13 +63,13 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
         <Link href="/transactions" className="text-primary text-sm underline underline-offset-4">
           All transactions
         </Link>
-        <h1 className="font-display text-3xl">{text.title}</h1>
+        <h1 className="font-display text-h1">{text.title}</h1>
       </div>
       {editor}
 
       {receipts.length > 0 && (
         <section className="grid gap-2">
-          <h2 className="font-display text-xl">Receipts</h2>
+          <h2 className="font-display text-h3">Receipts</h2>
           <ul className="grid gap-2">
             {receipts.map((r, i) => (
               <li key={r.id} className="flex items-center gap-3">

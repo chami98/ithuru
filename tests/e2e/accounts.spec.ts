@@ -16,7 +16,7 @@ test("sign up, add an account, and keep it private", async ({ page, browser }, i
   await page.getByRole("button", { name: "Add account" }).click();
 
   await expect(page.getByRole("heading", { name: "Everyday bank" })).toBeVisible();
-  await expect(page.getByText("LKR 12,500.50").first()).toBeVisible();
+  await expect(page.getByText("Rs 12,500.50").first()).toBeVisible();
   await checkScreen(page, "account", project);
   const url = page.url();
 

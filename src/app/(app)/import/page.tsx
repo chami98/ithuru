@@ -14,7 +14,7 @@ export default async function ImportPage() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="font-display text-3xl">Import</h1>
+        <h1 className="font-display text-h1">Import</h1>
         <p className="text-muted-foreground text-sm">
           Bank statements or exports from other apps. Each row becomes income or spending.{" "}
           <Link href="/inbox" className="text-primary underline underline-offset-4">
@@ -29,7 +29,7 @@ export default async function ImportPage() {
       )}
       {batches.length > 0 && (
         <section className="grid gap-2">
-          <h2 className="font-display text-xl">Past imports</h2>
+          <h2 className="font-display text-h3">Past imports</h2>
           <ul className="bg-card divide-y rounded-xl border">
             {batches.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">

@@ -19,10 +19,10 @@ export default async function CategoriesPage() {
 
   return (
     <div className="grid gap-8">
-      <h1 className="font-display text-3xl">Categories and tags</h1>
+      <h1 className="font-display text-h1">Categories and tags</h1>
 
       <form action={addCategory} className="bg-card grid gap-3 rounded-xl border p-4">
-        <h2 className="font-display text-xl">New category</h2>
+        <h2 className="font-display text-h3">New category</h2>
         <label className="grid gap-1 text-sm">
           Name
           <Input name="name" required maxLength={40} />
@@ -52,7 +52,7 @@ export default async function CategoriesPage() {
 
       {(["expense", "income"] as const).map((kind) => (
         <section key={kind} className="grid gap-2">
-          <h2 className="font-display text-xl capitalize">{kind}</h2>
+          <h2 className="font-display text-h3 capitalize">{kind}</h2>
           <ul className="bg-card divide-y rounded-xl border">
             {sortedByLabel(all, kind).map(({ id, label }) => {
               const category = all.find((c) => c.id === id)!;
@@ -91,7 +91,7 @@ export default async function CategoriesPage() {
         ] as const
       ).map(([title, items, remove, hint]) => (
         <section key={title} className="grid gap-2">
-          <h2 className="font-display text-xl">{title}</h2>
+          <h2 className="font-display text-h3">{title}</h2>
           {items.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {hint}{" "}

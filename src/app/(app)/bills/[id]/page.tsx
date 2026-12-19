@@ -15,7 +15,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   if (!rule) notFound();
   return (
     <div className="grid gap-8">
-      <h1 className="font-display text-3xl">{rule.name}</h1>
+      <h1 className="font-display text-h1">{rule.name}</h1>
       <DataForm action={saveRule.bind(null, rule.id)} fields={ruleFields(accounts, categories, today, rule)} submitLabel="Save changes" />
       <form action={removeRule.bind(null, rule.id)}>
         <Button type="submit" variant="outline" className="text-destructive">

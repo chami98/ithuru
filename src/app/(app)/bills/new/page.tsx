@@ -12,7 +12,7 @@ export default async function NewBillPage() {
   if (!accounts.length) return <EmptyState title="Add an account first" body="Bills are paid from an account." href="/accounts/new" action="Add an account" />;
   return (
     <div className="grid gap-5">
-      <h1 className="font-display text-3xl">New recurring item</h1>
+      <h1 className="font-display text-h1">New recurring item</h1>
       <DataForm action={saveRule.bind(null, null)} fields={ruleFields(accounts, categories, today)} submitLabel="Save" />
     </div>
   );

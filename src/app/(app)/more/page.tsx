@@ -16,7 +16,7 @@ const LINKS = [
 export default function MorePage() {
   return (
     <div className="grid gap-5">
-      <h1 className="font-display text-3xl">More</h1>
+      <h1 className="font-display text-h1">More</h1>
       <ul className="bg-card divide-y rounded-xl border">
         {LINKS.map(([href, label]) => (
           <li key={href}>

@@ -10,8 +10,8 @@ const review = (current: Line[], previous: Line[]) =>
 
 it("explains a rise by the number of purchases", () => {
   const text = review([line(4000), line(4000), line(4000), line(4000), line(1600)], [line(6700), line(6700)]);
-  expect(text[0]).toContain("LKR 4,200.00 (31%) more");
-  expect(text[1]).toBe("Dining rose LKR 4,200.00 (31%), mostly from 3 more purchases.");
+  expect(text[0]).toContain("Rs 4,200.00 (31%) more");
+  expect(text[1]).toBe("Dining rose Rs 4,200.00 (31%), mostly from 3 more purchases.");
 });
 it("explains a rise by larger purchases", () => {
   expect(review([line(900), line(900)], [line(500), line(500)])[1]).toContain("because each purchase was larger");

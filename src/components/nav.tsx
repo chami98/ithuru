@@ -56,7 +56,7 @@ export function Nav() {
       aria-label="Main"
       className="bg-card fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:p-4"
     >
-      <p className="font-display mb-6 hidden px-3 text-2xl md:block">Ithuru</p>
+      <p className="font-display mb-6 hidden px-3 text-h2 md:block">Ithuru</p>
       <ul className="hidden md:grid md:gap-1">
         {DESKTOP.map((item) => (
           <li key={item.href}>

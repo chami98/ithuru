@@ -27,8 +27,8 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
         <Link href="/goals" className="text-primary text-sm underline underline-offset-4">
           All goals
         </Link>
-        <h1 className="font-display text-3xl">{goal.name}</h1>
-        <p className="font-display amount text-4xl">{money(p.savedMinor)}</p>
+        <h1 className="font-display text-h1">{goal.name}</h1>
+        <p className="font-display amount text-display">{money(p.savedMinor)}</p>
         <ProgressBar percent={p.percent} label={`${p.percent}% saved`} />
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
           <dt>Target</dt>
@@ -49,7 +49,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
       </header>
 
       <section className="grid gap-3">
-        <h2 className="font-display text-xl">Add money</h2>
+        <h2 className="font-display text-h3">Add money</h2>
         <DataForm
           key={goal.contributions.length}
           action={contribute.bind(null, goal.id)}
@@ -70,7 +70,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
       </section>
 
       <section className="grid gap-2">
-        <h2 className="font-display text-xl">Contributions</h2>
+        <h2 className="font-display text-h3">Contributions</h2>
         {goal.contributions.length === 0 ? (
           <p className="text-muted-foreground text-sm">Nothing yet. Add your first amount above.</p>
         ) : (
@@ -100,7 +100,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
       </section>
 
       <section className="grid gap-3">
-        <h2 className="font-display text-xl">Edit</h2>
+        <h2 className="font-display text-h3">Edit</h2>
         <DataForm action={saveGoal.bind(null, goal.id)} fields={goalFields(accounts, settings.baseCurrency, goal)} submitLabel="Save goal" />
       </section>
       <form action={removeGoal.bind(null, goal.id)}>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { RegisterWorker } from "@/components/register-worker";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Ithuru" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#00635f" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: BRAND.teal };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

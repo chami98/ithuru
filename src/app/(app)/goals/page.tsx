@@ -17,7 +17,7 @@ export default async function GoalsPage() {
     <div className="grid gap-5">
       <PlanTabs current="goals" />
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">Goals</h1>
+        <h1 className="font-display text-h1">Goals</h1>
         <Button asChild>
           <Link href="/goals/new">New goal</Link>
         </Button>

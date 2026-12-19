@@ -28,11 +28,11 @@ describe("parseAmount", () => {
 describe("formatting", () => {
   it("keeps every digit of large values", () => {
     expect(toDecimalString(900719925474099312n, "LKR")).toBe("9007199254740993.12");
-    expect(formatMoney({ minor: 900719925474099312n, currency: "LKR" })).toBe("LKR 9,007,199,254,740,993.12");
+    expect(formatMoney({ minor: 900719925474099312n, currency: "LKR" })).toBe("Rs 9,007,199,254,740,993.12");
   });
   it("signs negatives", () => {
     expect(toDecimalString(-5n, "LKR")).toBe("-0.05");
-    expect(formatMoney({ minor: -123450n, currency: "LKR" })).toBe("−LKR 1,234.50");
+    expect(formatMoney({ minor: -123450n, currency: "LKR" })).toBe("−Rs 1,234.50");
   });
 });
 

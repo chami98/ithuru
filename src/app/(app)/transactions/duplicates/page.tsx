@@ -14,7 +14,7 @@ export default async function DuplicatesPage() {
   const pairs = await repos.transactions.duplicates();
   return (
     <div className="grid gap-5">
-      <h1 className="font-display text-3xl">Possible duplicates</h1>
+      <h1 className="font-display text-h1">Possible duplicates</h1>
       {pairs.length === 0 ? (
         <EmptyState title="No duplicates found" body="Matching amounts in the same account within two days show up here." href="/transactions" action="Back to transactions" />
       ) : (

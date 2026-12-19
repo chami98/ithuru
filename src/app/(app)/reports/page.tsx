@@ -113,7 +113,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="grid gap-8">
       <div className="grid gap-2">
-        <h1 className="font-display text-3xl">Reports</h1>
+        <h1 className="font-display text-h1">Reports</h1>
         <p className="text-muted-foreground text-sm">Last six budget months in {currency}. Transfers never count as income or spending.</p>
         {missing.length > 0 && (
           <p className="text-sm font-medium">
@@ -130,13 +130,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       ) : (
         <>
           <section className="grid gap-3">
-            <h2 className="font-display text-xl">Income and spending</h2>
+            <h2 className="font-display text-h3">Income and spending</h2>
             <Chart type="bars" rows={incomeExpense} names={["Income", "Spending"]} />
             {table("Income and spending by month", ["Month", "Income", "Spending"], perMonth.map((r) => ({ key: r.m.start, href: link(r.m), cells: [monthLabel(r.m), money(r.income), money(r.expense)] })))}
           </section>
 
           <section className="grid gap-3">
-            <h2 className="font-display text-xl">Where it went</h2>
+            <h2 className="font-display text-h3">Where it went</h2>
             <form method="get" className="flex items-end gap-2">
               <label className="grid gap-1 text-sm">
                 Month
@@ -173,7 +173,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
           {before && compared.length > 0 && (
             <section className="grid gap-3">
-              <h2 className="font-display text-xl">
+              <h2 className="font-display text-h3">
                 {monthLabel(chosen)} against {monthLabel(before)}
               </h2>
               {table(
@@ -195,14 +195,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           )}
 
           <section className="grid gap-3">
-            <h2 className="font-display text-xl">Balance trend</h2>
+            <h2 className="font-display text-h3">Balance trend</h2>
             <p className="text-muted-foreground text-sm">Everything you have minus everything you owe, at each month end.</p>
             <Chart type="line" rows={balanceRows} names={["Net balance"]} />
             {table("Net balance by month", ["Month", "Net balance"], worth.map((r) => ({ key: r.m.start, href: link(r.m), cells: [monthLabel(r.m), money(r.value)] })))}
           </section>
 
           <section className="grid gap-3">
-            <h2 className="font-display text-xl">Cash flow</h2>
+            <h2 className="font-display text-h3">Cash flow</h2>
             <p className="text-muted-foreground text-sm">Money into and out of your spendable accounts, including transfers.</p>
             <Chart type="bars" rows={flowRows} names={["Money in", "Money out"]} />
             {table("Cash flow by month", ["Month", "In", "Out", "Net"], flow.map((r) => ({ key: r.m.start, href: link(r.m), cells: [monthLabel(r.m), money(r.into), money(r.out), money(r.into - r.out)] })))}

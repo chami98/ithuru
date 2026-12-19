@@ -39,7 +39,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
     <div className="grid gap-6">
       <PlanTabs current="bills" />
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">Bills</h1>
+        <h1 className="font-display text-h1">Bills</h1>
         <Button asChild>
           <Link href="/bills/new">New recurring</Link>
         </Button>
@@ -47,7 +47,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
 
       {suggestions.length > 0 && (
         <section className="grid gap-2">
-          <h2 className="font-display text-xl">Looks like a subscription</h2>
+          <h2 className="font-display text-h3">Looks like a subscription</h2>
           <ul className="bg-card divide-y rounded-xl border">
             {suggestions.map((s) => (
               <li key={s.key} className="flex flex-wrap items-center gap-2 px-4 py-3">
@@ -79,7 +79,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
       ) : (
         <>
           <section className="grid gap-2">
-            <h2 className="font-display text-xl">Coming up</h2>
+            <h2 className="font-display text-h3">Coming up</h2>
             {unpaid.length === 0 ? (
               <p className="text-muted-foreground text-sm">Nothing due in the next 45 days.</p>
             ) : (
@@ -115,7 +115,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
 
           <section className="grid gap-2">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl">{monthName}</h2>
+              <h2 className="font-display text-h3">{monthName}</h2>
               <span className="flex gap-4 text-sm">
                 <Link href={shift(-1)} className="text-primary underline underline-offset-4">
                   Previous
@@ -166,7 +166,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
           </section>
 
           <section className="grid gap-2">
-            <h2 className="font-display text-xl">All recurring</h2>
+            <h2 className="font-display text-h3">All recurring</h2>
             <ul className="bg-card divide-y rounded-xl border">
               {rules.map((r) => (
                 <li key={r.id}>

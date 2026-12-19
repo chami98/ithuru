@@ -33,12 +33,12 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
           {ACCOUNT_TYPE_LABELS[account.type]}
           {account.archivedAt && " · Archived"}
         </p>
-        <h1 className="font-display text-3xl">{account.name}</h1>
-        <Amount minor={account.balanceMinor} currency={account.currency} className="font-display text-4xl" />
+        <h1 className="font-display text-h1">{account.name}</h1>
+        <Amount minor={account.balanceMinor} currency={account.currency} className="font-display text-display" />
       </header>
 
       <section className="grid gap-3">
-        <h2 className="font-display text-xl">Activity</h2>
+        <h2 className="font-display text-h3">Activity</h2>
         {rows.length === 0 ? (
           <p className="text-muted-foreground">Nothing recorded in this account yet.</p>
         ) : (
@@ -64,7 +64,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
 
       {!account.archivedAt && (
         <section className="grid gap-3">
-          <h2 className="font-display text-xl">Reconcile</h2>
+          <h2 className="font-display text-h3">Reconcile</h2>
           <ReconcileForm
             action={reconcileAccount.bind(null, account.id)}
             liability={account.type === "credit_card" || account.type === "loan"}
@@ -73,7 +73,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
       )}
 
       <section className="grid gap-3">
-        <h2 className="font-display text-xl">Details</h2>
+        <h2 className="font-display text-h3">Details</h2>
         <AccountForm
           key={account.id}
           editing

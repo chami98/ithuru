@@ -78,8 +78,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="mx-auto grid min-h-dvh max-w-sm content-center gap-6 px-4 py-10">
       <div>
-        <p className="font-display text-primary text-2xl">Ithuru</p>
-        <h1 className="font-display text-3xl">{COPY[mode].title}</h1>
+        <p className="font-display text-primary text-h2">Ithuru</p>
+        <h1 className="font-display text-h1">{COPY[mode].title}</h1>
       </div>
       <form onSubmit={submit} className="grid gap-4">
         {mode === "sign-up" && (

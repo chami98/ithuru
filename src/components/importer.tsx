@@ -126,7 +126,7 @@ export function Importer({ accounts }: { accounts: { id: string; name: string }[
 
       {file && (
         <section className="grid gap-3">
-          <h2 className="font-display text-xl">Match the columns</h2>
+          <h2 className="font-display text-h3">Match the columns</h2>
           <p className="text-muted-foreground text-sm">
             {file.rows.length} rows in {file.fileName}. First row: {file.rows[0]!.join(" | ").slice(0, 200)}
           </p>
@@ -194,7 +194,7 @@ export function Importer({ accounts }: { accounts: { id: string; name: string }[
 
       {preview && file && (
         <section className="grid gap-3">
-          <h2 className="font-display text-xl">Check before importing</h2>
+          <h2 className="font-display text-h3">Check before importing</h2>
           <p className="text-sm" role="status">
             {chosen.length} of {preview.rows.length} will be imported. {preview.rows.filter((r) => r.duplicate).length} look already
             recorded and are unticked. {preview.errors.length} rows cannot be read.

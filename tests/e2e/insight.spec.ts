@@ -26,8 +26,8 @@ test("safe to spend, reports and month review", async ({ page }, info) => {
   // 100,000 − 1,200 spent − 4,990 due = 93,810 free; over 19–31 Dec that is (93,810 + 1,200) / 13 − 1,200.
   const days = Number((await page.getByText(/is free for \d+ days?/).textContent())!.match(/for (\d+)/)![1]);
   const expected = Math.floor((9501000 / days) - 120000) / 100;
-  await expect(page.getByText("LKR 93,810.00 is free")).toBeVisible();
-  await expect(page.locator("#safe-title + p")).toHaveText(`LKR ${expected.toLocaleString("en", { minimumFractionDigits: 2 })}`);
+  await expect(page.getByText("Rs 93,810.00 is free")).toBeVisible();
+  await expect(page.locator("#safe-title + p")).toHaveText(`Rs ${expected.toLocaleString("en", { minimumFractionDigits: 2 })}`);
   await page.getByText("How this was worked out").click();
   await page.getByText("− Bills still to pay").click();
   await expect(page.getByRole("link", { name: /Internet \(due/ })).toBeVisible();
@@ -45,6 +45,6 @@ test("safe to spend, reports and month review", async ({ page }, info) => {
   await page.getByRole("link", { name: "Last month’s review" }).click();
   await checkScreen(page, "review-empty", project);
   await page.goto(`/review/${new Date().toISOString().slice(0, 7)}`);
-  await expect(page.getByText(/You spent LKR 1,200.00/)).toBeVisible();
+  await expect(page.getByText(/You spent Rs 1,200.00/)).toBeVisible();
   await checkScreen(page, "review", project);
 });

@@ -15,7 +15,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">{archived ? "Archived accounts" : "Accounts"}</h1>
+        <h1 className="font-display text-h1">{archived ? "Archived accounts" : "Accounts"}</h1>
         {!archived && (
           <Button asChild>
             <Link href="/accounts/new">Add account</Link>

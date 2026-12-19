@@ -28,7 +28,7 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
   await expect(page.getByRole("dialog").getByRole("combobox", { name: /^Category/ })).toHaveValue(/.+/);
   await checkScreen(page, "quick-add", project);
   await field.press("Enter");
-  await expect(page.getByText("Added LKR 450.00")).toBeVisible();
+  await expect(page.getByText("Added Rs 450.00")).toBeVisible();
   await expect(page.getByRole("link", { name: /Food › Lunch|Lunch/ })).toBeVisible();
 
   await page.getByRole("link", { name: "New transaction" }).click();
@@ -89,11 +89,11 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
 
   await page.goto("/accounts");
   await page.getByRole("link", { name: /Cash wallet/ }).click();
-  await expect(page.getByText("LKR 4,550.00").first()).toBeVisible();
+  await expect(page.getByText("Rs 4,550.00").first()).toBeVisible();
   await page.getByLabel("Actual balance today").fill("4500");
   await page.getByRole("button", { name: "Reconcile" }).click();
   await expect(page.getByText("Adjusted and marked as reconciled.")).toBeVisible();
-  await expect(page.getByText("LKR 4,500.00").first()).toBeVisible();
+  await expect(page.getByText("Rs 4,500.00").first()).toBeVisible();
   await checkScreen(page, "account-reconciled", project);
 
   await page.goto("/settings/categories");

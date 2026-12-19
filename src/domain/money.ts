@@ -41,6 +41,9 @@ export function toDecimalString(minor: bigint, currency: string): string {
   return (minor < 0n ? "-" : "") + whole + fraction;
 }
 
+/** Rupees read as "Rs"; other currencies keep their code, so they are never mistaken for each other. */
+const SYMBOLS: Record<string, string> = { LKR: "Rs" };
+
 export function formatMoney({ minor, currency }: Money): string {
   const places = decimalsFor(currency);
   const format = new Intl.NumberFormat("en-LK", {
@@ -49,5 +52,5 @@ export function formatMoney({ minor, currency }: Money): string {
   });
   // Format the magnitude from a string so large values keep every digit.
   const magnitude = toDecimalString(minor < 0n ? -minor : minor, currency);
-  return `${minor < 0n ? "−" : ""}${currency} ${format.format(magnitude as unknown as number)}`;
+  return `${minor < 0n ? "−" : ""}${SYMBOLS[currency] ?? currency} ${format.format(magnitude as unknown as number)}`;
 }

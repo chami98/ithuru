@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BRAND } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Know how much you can safely spend today.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f5ef",
-    theme_color: "#00635f",
+    background_color: BRAND.paper,
+    theme_color: BRAND.teal,
     icons: [
       { src: "/icons/192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/512.png", sizes: "512x512", type: "image/png" },

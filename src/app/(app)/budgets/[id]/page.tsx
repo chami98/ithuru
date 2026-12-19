@@ -38,8 +38,8 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
         <Link href="/budgets" className="text-primary text-sm underline underline-offset-4">
           All budgets
         </Link>
-        <h1 className="font-display text-3xl">{budget.name}</h1>
-        <p className="font-display amount text-4xl">{money(progress.leftMinor)}</p>
+        <h1 className="font-display text-h1">{budget.name}</h1>
+        <p className="font-display amount text-display">{money(progress.leftMinor)}</p>
         <p className="text-sm font-medium">
           <span aria-hidden>{status.icon} </span>
           {status.text}
@@ -62,7 +62,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       </header>
 
       <section className="grid gap-2">
-        <h2 className="font-display text-xl">Periods</h2>
+        <h2 className="font-display text-h3">Periods</h2>
         <ul className="bg-card divide-y rounded-xl border">
           {history.map((p) => (
             <li key={p.start}>
@@ -78,7 +78,7 @@ export default async function BudgetPage({ params }: { params: Promise<{ id: str
       </section>
 
       <section className="grid gap-3">
-        <h2 className="font-display text-xl">Edit</h2>
+        <h2 className="font-display text-h3">Edit</h2>
         <DataForm key={budget.id} action={saveBudget.bind(null, budget.id)} fields={budgetFields(categories, settings.baseCurrency, today, budget)} submitLabel="Save budget" />
       </section>
       <form action={removeBudget.bind(null, budget.id)}>

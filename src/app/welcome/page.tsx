@@ -12,7 +12,7 @@ export default async function WelcomePage() {
   return (
     <main className="mx-auto grid max-w-md gap-6 px-4 py-10">
       <div>
-        <h1 className="font-display text-3xl">Welcome to Ithuru</h1>
+        <h1 className="font-display text-h1">Welcome to Ithuru</h1>
         <p className="text-muted-foreground">Three things to check. You can change them later.</p>
       </div>
       <SettingsForm
