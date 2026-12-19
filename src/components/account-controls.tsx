@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { clearContext, queued } from "@/lib/offline-queue";
 
 const subscribe = () => () => {};
 
@@ -25,18 +26,30 @@ export function ThemePicker() {
   );
 }
 
-export function SignOutButton() {
+export function SignOutButton({ userId }: { userId: string }) {
   const router = useRouter();
+  const [unsynced, setUnsynced] = useState(0);
   return (
-    <Button
-      variant="outline"
-      onClick={async () => {
-        await authClient.signOut();
-        router.push("/sign-in");
-        router.refresh();
-      }}
-    >
-      Sign out
-    </Button>
+    <div className="grid justify-items-start gap-2">
+      {unsynced > 0 && (
+        <p role="alert" className="text-sm font-medium">
+          ⚠ {unsynced} offline {unsynced === 1 ? "entry has" : "entries have"} not synced. Signing out keeps them on this
+          device until you sign in again.
+        </p>
+      )}
+      <Button
+        variant="outline"
+        onClick={async () => {
+          const waiting = (await queued(userId)).length;
+          if (waiting && !unsynced) return setUnsynced(waiting);
+          await authClient.signOut();
+          clearContext();
+          router.push("/sign-in");
+          router.refresh();
+        }}
+      >
+        {unsynced > 0 ? "Sign out anyway" : "Sign out"}
+      </Button>
+    </div>
   );
 }

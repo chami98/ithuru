@@ -71,6 +71,20 @@
       "when": 1797704053472,
       "tag": "0009_capture_security",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797704335336,
+      "tag": "0010_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797704335634,
+      "tag": "0011_suggestions_security",
+      "breakpoints": true
     }
   ]
 }

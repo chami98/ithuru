@@ -12,11 +12,13 @@ import { sortedByLabel } from "@/domain/categories";
 import { formatDate } from "@/domain/dates";
 import { formatMoney, toDecimalString } from "@/domain/money";
 import { parseQuickAdd, type QuickContext } from "@/domain/quick-add";
+import { enqueue } from "@/lib/offline-queue";
+import { draftToQueued } from "@/lib/queued-draft";
 import { undoToast } from "@/lib/undo-toast";
 
 export const openQuickAdd = () => window.dispatchEvent(new Event("quick-add"));
 
-export function QuickAdd({ context }: { context: QuickContext }) {
+export function QuickAdd({ context, userId }: { context: QuickContext; userId: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<{ accountId?: string; categoryId?: string }>({});
@@ -62,7 +64,15 @@ export function QuickAdd({ context }: { context: QuickContext }) {
     if (!ready || pending) return;
     const id = uuidv7();
     const amount = draft.amountMinor!;
+    const keepForLater = async () => {
+      await enqueue(draftToQueued(id, userId, draft, context, toDecimalString(amount, account.currency), picked));
+      toast("Saved on this device. It will sync when you are back online.");
+      reset();
+      dialog.current?.close();
+    };
     start(async () => {
+      if (!navigator.onLine) return keepForLater();
+      // A lost connection keeps the same id, so a save that did arrive is not repeated.
       const result = await quickAdd(
         id,
         {
@@ -76,7 +86,8 @@ export function QuickAdd({ context }: { context: QuickContext }) {
           splits: kind === "transfer" ? [] : [{ categoryId: categoryId || null }],
         },
         draft.tokens,
-      );
+      ).catch(() => null);
+      if (!result) return keepForLater();
       if (result.error) return setError(result.error);
       undoToast(`Added ${formatMoney({ minor: amount, currency: account.currency })}`, [id], "remove");
       for (const a of result.alerts ?? []) toast.warning(`${a.name} budget has reached ${a.threshold}%`, { duration: 10_000 });

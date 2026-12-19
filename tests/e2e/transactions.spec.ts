@@ -11,7 +11,7 @@ async function addAccount(page: import("@playwright/test").Page, name: string, t
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }
 
-test("quick add, edit, split, delete and undo, export, reconcile", async ({ page }, info) => {
+test("quick add, edit, split, delete and undo, export, reconcile", async ({ page, browser }, info) => {
   const project = info.project.name;
   await signUp(page);
   await addAccount(page, "Cash wallet", "cash", "5000", "cash");
@@ -60,6 +60,19 @@ test("quick add, edit, split, delete and undo, export, reconcile", async ({ page
   await expect(receipt).toBeVisible();
   const file = await page.request.get((await receipt.getAttribute("href"))!);
   expect(file.headers()["content-type"]).toBe("image/png");
+
+  // Someone else cannot fetch the receipt, the export or the sync queue.
+  const receiptUrl = (await receipt.getAttribute("href"))!;
+  const stranger = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const strangerPage = await stranger.newPage();
+  expect((await stranger.request.get(receiptUrl)).status()).toBe(401);
+  await signUp(strangerPage);
+  expect((await strangerPage.request.get(receiptUrl)).status()).toBe(404);
+  expect(await (await strangerPage.request.get("/api/export/transactions")).text()).not.toContain("Keells");
+  expect(await (await strangerPage.request.get("/api/export/all")).text()).not.toContain("Keells");
+  const forged = await strangerPage.request.post("/api/sync", { data: { userId: crypto.randomUUID(), items: [] } });
+  expect(forged.status()).toBe(403);
+  await stranger.close();
   await checkScreen(page, "transaction-edit", project);
 
   await page.getByRole("button", { name: "Delete transaction" }).click();

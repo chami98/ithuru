@@ -2,7 +2,7 @@
 
 *Ithuru* (ඉතුරු) means "what's left over". The app answers one question first: **how much can I safely spend today?**
 
-Status: **approved**. Phases 1 to 5 are built.
+Status: **approved**. All six phases are built.
 
 ---
 

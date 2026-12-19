@@ -8,7 +8,8 @@ import { addMonths } from "@/domain/recurrence";
 import { addDays } from "@/domain/text";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/session";
-import { payBill, skipBill } from "../plan-actions";
+import { loadSuggestions } from "@/server/subscriptions";
+import { acceptSuggestion, dismissSuggestion, payBill, skipBill } from "../plan-actions";
 
 export const metadata = { title: "Bills" };
 
@@ -24,6 +25,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
     repos.recurring.occurrences(today, addDays(today, 45), { overdue: true }),
     repos.recurring.rules(),
   ]);
+  const suggestions = await loadSuggestions();
   const unpaid = upcoming.filter((o) => o.state === "due");
 
   const lead = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7;
@@ -42,6 +44,35 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
           <Link href="/bills/new">New recurring</Link>
         </Button>
       </div>
+
+      {suggestions.length > 0 && (
+        <section className="grid gap-2">
+          <h2 className="font-display text-xl">Looks like a subscription</h2>
+          <ul className="bg-card divide-y rounded-xl border">
+            {suggestions.map((s) => (
+              <li key={s.key} className="flex flex-wrap items-center gap-2 px-4 py-3">
+                <span className="min-w-40 flex-1">
+                  <span className="block font-medium">{s.payee}</span>
+                  <span className="text-muted-foreground text-sm">
+                    {formatMoney({ minor: s.amountMinor, currency: s.currency })} {s.frequency}, seen {s.count} times. Next about{" "}
+                    {formatDate(s.nextDate)}.
+                  </span>
+                </span>
+                <form action={acceptSuggestion.bind(null, s.key)}>
+                  <Button type="submit" size="sm">
+                    Add as recurring
+                  </Button>
+                </form>
+                <form action={dismissSuggestion.bind(null, s.key)}>
+                  <Button type="submit" size="sm" variant="ghost">
+                    Not one
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {rules.length === 0 ? (
         <EmptyState title="Nothing recurring yet" body="Add rent, internet or your salary so they can be planned for." href="/bills/new" action="Add a bill or salary" />

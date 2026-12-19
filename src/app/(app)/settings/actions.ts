@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { parseRate } from "@/domain/currency";
@@ -8,6 +9,7 @@ import { CURRENCY_CODES } from "@/domain/money";
 import { settingsSchema } from "@/domain/settings";
 import { fieldErrors, formValues, type FormState } from "@/lib/forms";
 import { requireUser } from "@/server/session";
+import { storage } from "@/server/storage";
 
 export async function saveSettings(_: FormState, data: FormData): Promise<FormState> {
   const { repos } = await requireUser();
@@ -37,4 +39,17 @@ export async function saveRate(_: FormState, data: FormData): Promise<FormState>
   await repos.settings.saveRate(currency.data, rate);
   revalidatePath("/", "layout");
   return { message: rate === null ? "Removed" : "Saved" };
+}
+
+export async function deleteAccount(_: FormState, data: FormData): Promise<FormState> {
+  const { user, repos } = await requireUser();
+  if (String(data.get("confirm") ?? "").trim().toLowerCase() !== user.email.toLowerCase()) {
+    return { errors: { confirm: "Type your email address exactly to confirm" } };
+  }
+  await repos.data.deleteEverything();
+  await storage.removeUser(user.id);
+  // The sign-in is gone with the data, so clear its cookies too.
+  const jar = await cookies();
+  for (const cookie of jar.getAll()) if (cookie.name.includes("better-auth")) jar.delete(cookie.name);
+  redirect("/sign-up");
 }

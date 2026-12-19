@@ -136,3 +136,10 @@ export const exchangeRates = pgTable(
   { userId: userId(), currency: text("currency").notNull(), rateE8: bigint("rate_e8", { mode: "bigint" }).notNull() },
   (t) => [primaryKey({ columns: [t.userId, t.currency] })],
 );
+
+/** Subscription suggestions the person has turned down. */
+export const dismissedSuggestions = pgTable(
+  "dismissed_suggestions",
+  { userId: userId(), key: text("key").notNull() },
+  (t) => [primaryKey({ columns: [t.userId, t.key] })],
+);

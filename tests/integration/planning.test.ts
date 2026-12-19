@@ -45,6 +45,9 @@ describe("bills", () => {
     const [payment] = await me.repos.transactions.list({ q: "Internet" });
     await me.repos.transactions.remove([payment!.id]);
     expect((await december())[0]!.state).toBe("due");
+    await me.repos.recurring.setSkipped(bill!.id, true);
+    expect((await december())[0]!.state).toBe("skipped");
+    await me.repos.recurring.setSkipped(bill!.id, false);
 
     await expect(other.repos.recurring.pay(bill!.id, TODAY)).rejects.toThrow(NotFoundError);
     await expect(other.repos.recurring.setSkipped(bill!.id, true)).rejects.toThrow(NotFoundError);
@@ -91,6 +94,11 @@ describe("goals", () => {
     await expect(other.repos.goals.contribute(id, { amountMinor: 1n, date: TODAY, fromAccountId: null })).rejects.toThrow(NotFoundError);
     await expect(other.repos.goals.removeContribution(contribution!.id)).rejects.toThrow(NotFoundError);
     await expect(other.repos.goals.remove(id)).rejects.toThrow(NotFoundError);
+
+    await me.repos.transactions.update(contribution!.transactionId!, {
+      kind: "transfer", date: TODAY, accountId: bank, toAccountId: savings, amount: "1500",
+    });
+    expect((await me.repos.goals.get(id)).contributions[0]!.amountMinor).toBe(150000n);
 
     await me.repos.goals.removeContribution(contribution!.id);
     expect(await balance(savings)).toBe(0n);

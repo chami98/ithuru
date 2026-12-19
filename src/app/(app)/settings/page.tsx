@@ -6,7 +6,7 @@ import { requireUser } from "@/server/session";
 import { DataForm } from "@/components/data-form";
 import { formatRate } from "@/domain/currency";
 import { CURRENCY_CODES } from "@/domain/money";
-import { saveRate, saveSettings } from "./actions";
+import { deleteAccount, saveRate, saveSettings } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -59,8 +59,30 @@ export default async function SettingsPage() {
         Rules
       </Link>
       <section className="grid justify-items-start gap-2">
+        <h2 className="font-display text-xl">Your data</h2>
+        <a href="/api/export/all" className="text-primary underline underline-offset-4">
+          Download everything (JSON)
+        </a>
+      </section>
+      <section className="grid gap-3">
+        <h2 className="font-display text-xl">Delete account</h2>
+        <p className="text-muted-foreground text-sm">
+          Removes your sign-in, transactions, receipts and plans. This cannot be undone, so download your data first.
+        </p>
+        <details>
+          <summary className="text-destructive min-h-8 cursor-pointer text-sm font-medium">I want to delete my account</summary>
+          <div className="mt-3">
+            <DataForm
+              action={deleteAccount}
+              submitLabel="Delete everything"
+              fields={[{ name: "confirm", label: `Type ${user.email} to confirm`, required: true }]}
+            />
+          </div>
+        </details>
+      </section>
+      <section className="grid justify-items-start gap-2">
         <p className="text-muted-foreground text-sm">Signed in as {user.email}</p>
-        <SignOutButton />
+        <SignOutButton userId={user.id} />
       </section>
     </div>
   );

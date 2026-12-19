@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import type { Tx } from "@/db/client";
-import { accounts, categories, occurrences, recurringRules, transactions } from "@/db/schema";
+import { accounts, categories, dismissedSuggestions, occurrences, recurringRules, transactions } from "@/db/schema";
 import { toDecimalString } from "@/domain/money";
 import { dueDates, type Frequency } from "@/domain/recurrence";
 import { addDays } from "@/domain/text";
@@ -162,6 +162,16 @@ export function recurringRepo(userId: string) {
       });
     },
 
+    dismissed: () =>
+      withUser(userId, async (tx) => {
+        const rows = await tx.select().from(dismissedSuggestions).where(eq(dismissedSuggestions.userId, userId));
+        return new Set(rows.map((r) => r.key));
+      }),
+    dismiss: (key: string) =>
+      withUser(userId, async (tx) => {
+        await tx.insert(dismissedSuggestions).values({ userId, key }).onConflictDoNothing();
+      }),
+
     billTransactionIds(ids: string[]) {
       if (!ids.length) return Promise.resolve([] as string[]);
       return withUser(userId, async (tx) => {
@@ -179,8 +189,10 @@ export function recurringRepo(userId: string) {
       return withUser(userId, async (tx) => {
         const rows = await tx
           .update(occurrences)
-          .set({ state: skipped ? "skipped" : "due" })
-          .where(and(eq(occurrences.userId, userId), eq(occurrences.id, occurrenceId), sql`${occurrences.state} <> 'posted'`))
+          .set({ state: skipped ? "skipped" : "due", transactionId: null })
+          .where(and(eq(occurrences.userId, userId), eq(occurrences.id, occurrenceId), // A bill whose payment was deleted is due again, so it can be skipped.
+            sql`(${occurrences.state} <> 'posted' or exists (select 1 from transactions t
+              where t.id = ${occurrences}.transaction_id and t.deleted_at is not null))`))
           .returning({ id: occurrences.id });
         if (!rows.length) throw new NotFoundError("Bill");
       });

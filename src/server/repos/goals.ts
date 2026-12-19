@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { accounts, goalContributions, goals, transactions } from "@/db/schema";
 import { toDecimalString } from "@/domain/money";
@@ -29,7 +29,10 @@ export function goalsRepo(userId: string) {
           id: goalContributions.id,
           goalId: goalContributions.goalId,
           date: goalContributions.date,
-          amountMinor: goalContributions.amountMinor,
+          // A linked transfer is the truth, so editing it changes the goal too.
+          amountMinor: sql<bigint>`coalesce((select e.amount_minor from entries e
+            where e.transaction_id = ${goalContributions}.transaction_id and e.amount_minor > 0),
+            ${goalContributions}.amount_minor)`.mapWith((v) => BigInt(v)),
           transactionId: goalContributions.transactionId,
         })
         .from(goalContributions)

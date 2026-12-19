@@ -3,20 +3,21 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Receipt files on local disk, one folder per user. Swap this module for S3 when hosting. */
-const root = () => path.resolve(process.env.STORAGE_DIR ?? "storage");
+// The ignore comments stop the bundler from packing the whole project because the path is chosen at run time.
+const root = () => path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR ?? "storage");
 const UUID = /^[0-9a-f-]{36}$/i;
 function location(userId: string, id: string) {
   if (!UUID.test(userId) || !UUID.test(id)) throw new Error("Bad storage key");
-  return path.join(root(), userId, id);
+  return path.join(/*turbopackIgnore: true*/ root(), userId, id);
 }
 
 export const storage = {
   async put(userId: string, id: string, data: Uint8Array) {
     const file = location(userId, id);
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, data);
+    await writeFile(/*turbopackIgnore: true*/ file, data);
   },
-  get: (userId: string, id: string) => readFile(location(userId, id)),
+  get: (userId: string, id: string) => readFile(/*turbopackIgnore: true*/ location(userId, id)),
   remove: (userId: string, id: string) => rm(location(userId, id), { force: true }),
   removeUser: (userId: string) => rm(path.dirname(location(userId, userId)), { recursive: true, force: true }),
 };

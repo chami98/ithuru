@@ -100,6 +100,16 @@ describe("another user", () => {
     expect(await other.repos.library.tags()).toEqual([]);
     expect(await other.repos.library.payees()).toEqual([]);
     await expect(other.repos.categories.update(lunch, { name: "x" })).rejects.toThrow(NotFoundError);
+    const [view] = await me.repos.library.views();
+    const [template] = await me.repos.library.templates();
+    const tag = (await me.repos.library.tags()).find((t) => t.name === "secret")!;
+    await other.repos.library.removeView(view!.id);
+    await other.repos.library.removeTemplate(template!.id);
+    await other.repos.library.removeTag(tag.id);
+    await theirs.restore([id]);
+    expect(await me.repos.library.views()).toHaveLength(1);
+    expect(await me.repos.library.templates()).toHaveLength(1);
+    expect((await me.repos.transactions.get(id)).tags).toEqual(["secret"]);
     expect((await me.repos.transactions.get(id)).payee).toBe("Private");
   });
 });

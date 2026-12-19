@@ -19,6 +19,8 @@ export const auth = betterAuth({
       verification: schema.verification,
     },
   }),
+  // On by default in production; the browser tests sign up many users at once.
+  rateLimit: { enabled: process.env.E2E_NO_RATE_LIMIT === "1" ? false : undefined },
   advanced: { database: { generateId: () => uuidv7() } },
   emailAndPassword: {
     enabled: true,

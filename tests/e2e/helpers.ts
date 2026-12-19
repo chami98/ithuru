@@ -21,7 +21,7 @@ export async function checkScreen(page: Page, name: string, project: string) {
     await expect(page.locator("html")).toHaveClass(new RegExp(scheme));
     // Let color transitions finish, or contrast is measured half-way between themes.
     await page.evaluate(() =>
-      Promise.race([Promise.all(document.getAnimations().map((a) => a.finished)), new Promise((done) => setTimeout(done, 1000))]),
+      Promise.race([Promise.allSettled(document.getAnimations().map((a) => a.finished)), new Promise((done) => setTimeout(done, 1000))]),
     );
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map((v) => `${scheme} ${v.id}: ${v.nodes.map((n) => `${n.target} ${n.any.map((a) => a.message).join(" ")}`).join("; ")}`)).toEqual([]);

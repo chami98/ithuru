@@ -11,6 +11,7 @@ import { fieldErrors, type FormState } from "@/lib/forms";
 import { OverlappingBudgetError } from "@/server/repos/budgets";
 import { NotFoundError } from "@/server/repos/context";
 import { requireUser } from "@/server/session";
+import { loadSuggestions } from "@/server/subscriptions";
 
 const refresh = () => revalidatePath("/", "layout");
 const name = z.string().trim().min(1, "Give it a name").max(60);
@@ -198,5 +199,35 @@ export async function payBill(occurrenceId: string) {
 export async function skipBill(occurrenceId: string, skipped: boolean) {
   const { repos } = await requireUser();
   await repos.recurring.setSkipped(z.uuid().parse(occurrenceId), skipped);
+  refresh();
+}
+
+export async function acceptSuggestion(key: string) {
+  const { repos, today } = await requireUser();
+  const found = (await loadSuggestions()).find((s) => s.key === key);
+  if (!found) return;
+  await repos.recurring.save(
+    null,
+    {
+      name: found.payee,
+      kind: "expense",
+      accountId: found.accountId,
+      toAccountId: null,
+      amountMinor: found.amountMinor,
+      categoryId: found.categoryId,
+      frequency: found.frequency,
+      interval: 1,
+      anchorDate: found.nextDate,
+      endDate: null,
+      autoPost: false,
+    },
+    today,
+  );
+  refresh();
+}
+
+export async function dismissSuggestion(key: string) {
+  const { repos } = await requireUser();
+  await repos.recurring.dismiss(z.string().max(200).parse(key));
   refresh();
 }
