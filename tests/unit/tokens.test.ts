@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/app/globals.css", "utf8");
@@ -39,4 +39,19 @@ describe.each(Object.entries(themes))("%s theme", (_, t) => {
   it("field borders are visible (3:1)", () => {
     expect(contrast(t["border-strong"]!, t["surface-1"]!)).toBeGreaterThanOrEqual(3);
   });
+});
+
+// A colour name that does not exist fails silently: the text or line is simply drawn black or not at all.
+it("every CSS variable used in the code is defined", () => {
+  // Set by next/font and by Radix, not by us.
+  const elsewhere = /^(font-body|font-display-face|radix-.*)$/;
+  const defined = new Set([...css.matchAll(/--([\w-]+):/g)].map((m) => m[1]!));
+  const missing = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.tsx?$/.test(file))
+    .flatMap((file) => [...readFileSync(`src/${file}`, "utf8").matchAll(/var\(--([\w-]+)[),]/g)].map((m) => `${file}: ${m[1]}`))
+    .filter((use) => {
+      const name = use.split(": ")[1]!;
+      return !name.endsWith("-") && !defined.has(name) && !elsewhere.test(name);
+    });
+  expect(missing).toEqual([]);
 });
