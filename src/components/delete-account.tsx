@@ -5,12 +5,13 @@ import { useState, useTransition } from "react";
 import { deleteAccount } from "@/app/(app)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authError, firebaseAuth, googlePopup } from "@/lib/firebase";
+import { authError, firebaseAuth, googlePopup, usePrepareGoogle } from "@/lib/firebase";
 import { clearContext } from "@/lib/offline-queue";
 
 export function DeleteAccount({ email }: { email: string }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  usePrepareGoogle();
 
   return (
     <form

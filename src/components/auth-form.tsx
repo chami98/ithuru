@@ -18,7 +18,7 @@ import { PasswordInput } from "@/components/password-input";
 import { PublicShell, Wordmark } from "@/components/public-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authError, firebaseAuth, googlePopup } from "@/lib/firebase";
+import { authError, firebaseAuth, googlePopup, usePrepareGoogle } from "@/lib/firebase";
 
 type Mode = "sign-in" | "sign-up" | "forgot";
 
@@ -49,6 +49,7 @@ function check(mode: Mode, form: HTMLFormElement): Errors {
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
+  usePrepareGoogle();
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState<"email" | "google" | null>(null);

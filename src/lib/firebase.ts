@@ -10,6 +10,7 @@ import {
   signInWithPopup,
   type Auth,
 } from "firebase/auth";
+import { useEffect } from "react";
 
 let auth: Auth | undefined;
 
@@ -27,6 +28,14 @@ export function firebaseAuth(): Auth {
   const emulator = process.env.NEXT_PUBLIC_FIREBASE_EMULATOR_URL;
   if (emulator) connectAuthEmulator(auth, emulator, { disableWarnings: true });
   return auth;
+}
+
+/**
+ * Call where there is a Google button. Phone browsers only allow its window straight from a tap, and
+ * Firebase loads what it needs for that when it starts, so it has to start before the tap.
+ */
+export function usePrepareGoogle() {
+  useEffect(() => void firebaseAuth(), []);
 }
 
 export const googlePopup = () => signInWithPopup(firebaseAuth(), new GoogleAuthProvider());
