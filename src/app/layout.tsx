@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Ithuru" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: BRAND.teal };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: BRAND.teal };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

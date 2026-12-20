@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <FlashToast value={(await cookies()).get("ithuru_flash")?.value} />
       <QuickAdd context={context} userId={user.id} />
       <Toaster position="top-center" closeButton />
-      <main id="main" className="pb-28 md:ml-(--nav-width)">
+      <main id="main" className="pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[calc(7rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] md:ml-(--nav-width)">
         <div className="max-w-page mx-auto px-4 pt-6 md:px-6 lg:px-8 xl:px-10">
           <OfflineSync userId={user.id} timezone={settings.timezone} context={context} />
           {children}

@@ -130,7 +130,7 @@ export function QuickAdd({ context, userId }: { context: QuickContext; userId: s
           }}
           aria-labelledby="quick-add-title"
           // A sheet from the bottom on phones, a centred box on wider screens.
-          className="bg-card text-foreground m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-xl border p-5 shadow-lg backdrop:bg-black/50 md:m-auto md:mt-[8vh] md:w-[32rem] md:rounded-xl"
+          className="bg-card text-foreground m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-xl border p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lg backdrop:bg-black/50 md:m-auto md:mt-[8vh] md:w-[32rem] md:rounded-xl"
         >
           <form
             onSubmit={(e) => {
