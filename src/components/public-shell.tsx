@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 /** The dark frame around every page a visitor can see without signing in. */
@@ -19,8 +20,8 @@ export function PublicShell({ className, children }: { className?: string; child
 export function Wordmark() {
   // No prefetch: "/" shows a different page once someone signs in, so it must not be cached early.
   return (
-    <Link href="/" prefetch={false} className="font-display text-primary text-h2 inline-flex min-h-10 items-center justify-self-start rounded">
-      Ithuru
+    <Link href="/" prefetch={false} className="inline-flex min-h-10 items-center justify-self-start rounded">
+      <Logo />
     </Link>
   );
 }

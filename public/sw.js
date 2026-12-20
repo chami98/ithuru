@@ -2,7 +2,7 @@
  * Caches only what is the same for everyone: the offline page, scripts, styles, fonts and icons.
  * Signed-in pages are never cached, so nobody's money is left in the browser cache.
  */
-const CACHE = "ithuru-v1";
+const CACHE = "ithuru-v2";
 
 async function precache() {
   const cache = await caches.open(CACHE);

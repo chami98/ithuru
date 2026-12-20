@@ -20,6 +20,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect } from "react";
+import { Logo, LogoMark } from "@/components/logo";
 import { openQuickAdd } from "@/components/quick-add";
 import { cn } from "@/lib/utils";
 
@@ -124,11 +125,13 @@ export function Nav({ user }: { user: { name: string; email: string } }) {
       aria-label="Main"
       className="bg-card fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-(--nav-width) md:flex-col md:gap-4 md:overflow-y-auto md:border-t-0 md:border-r md:p-3"
     >
-      <p className="font-display text-h2 hidden px-3 md:block">
-        <span aria-hidden className="nav-initial">
-          I
+      <p className="hidden min-h-9 items-center px-2 md:flex">
+        <span className="nav-initial">
+          <LogoMark />
         </span>
-        <span className="nav-label">Ithuru</span>
+        <span className="nav-label">
+          <Logo />
+        </span>
       </p>
 
       <div className="hidden flex-1 content-start gap-4 md:grid">

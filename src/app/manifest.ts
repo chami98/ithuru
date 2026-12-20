@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "See the money in all your accounts at a glance.",
     start_url: "/",
     display: "standalone",
-    background_color: BRAND.paper,
+    background_color: BRAND.tile,
     theme_color: BRAND.teal,
     icons: [
       { src: "/icons/192.png", sizes: "192x192", type: "image/png" },
