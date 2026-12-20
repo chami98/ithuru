@@ -8,10 +8,10 @@ import { v7 as uuidv7 } from "uuid";
 import { db } from "@/db/client";
 import { user } from "@/db/schema";
 import { todayIn } from "@/domain/dates";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 import type { Identity } from "./firebase";
 import { reposFor } from "./repos";
 
-export const SESSION_COOKIE = "ithuru_session";
 const LIFETIME = 14 * 24 * 60 * 60;
 
 function secret() {

@@ -65,6 +65,8 @@
   --danger: oklch(0.75 0.14 25);
   --info: oklch(0.77 0.09 250);
   --expense: oklch(0.79 0.09 35);
+  /* Again here, so a dark section inside a light page does not keep the light value. */
+  --income: var(--success);
 
   --series-1: #3987e5;
   --series-2: #d95926;
@@ -121,6 +123,8 @@
 
 /* Type scale: display and h1–h3 are the only sizes above body text. Spacing is Tailwind's 4px scale. */
 @theme {
+  --text-hero: 3.75rem;
+  --text-hero--line-height: 1.08;
   --text-display: 3rem;
   --text-display--line-height: 1.1;
   --text-h1: 1.875rem;
@@ -270,5 +274,41 @@
   ::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* The landing and sign-in pages are always dark (see PublicShell). */
+html:has([data-public]),
+html:has([data-public]) body {
+  background: oklch(0.19 0.015 262);
+  color-scheme: dark;
+}
+/* One solid ring on everything there, over the components' own fainter one. */
+[data-public] :is(a, button, input):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* A soft teal light behind the top of a page. */
+@utility glow {
+  background-image:
+    radial-gradient(60rem 32rem at 75% -8rem, color-mix(in oklab, var(--teal) 18%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at 0% 0%, color-mix(in oklab, var(--info) 10%, transparent), transparent 70%);
+}
+
+/* Fades a block in as it scrolls into view. Browsers without scroll timelines just show it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        translate: 0 1rem;
+      }
+    }
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
   }
 }
