@@ -8,7 +8,9 @@ import { DeleteAccount } from "@/components/delete-account";
 import { DataForm } from "@/components/data-form";
 import { formatRate } from "@/domain/currency";
 import { CURRENCY_CODES } from "@/domain/money";
-import { saveRate, saveSettings } from "./actions";
+import { Button } from "@/components/ui/button";
+import { NameForm } from "@/components/name-form";
+import { restartTour, saveName, saveRate, saveSettings } from "./actions";
 
 export const metadata = { title: "Settings" };
 
@@ -18,6 +20,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-form mx-auto grid w-full gap-8">
       <PageHeader title="Settings" />
+      <NameForm action={saveName} name={user.name} />
       <SettingsForm
         action={saveSettings}
         submitLabel="Save settings"
@@ -54,6 +57,15 @@ export default async function SettingsPage() {
         />
       </section>
       <ThemePicker />
+      <section className="grid justify-items-start gap-2">
+        <h2 className="font-display text-h3">Product tour</h2>
+        <p className="text-muted-foreground text-sm">A short walk through the Home screen and the menu.</p>
+        <form action={restartTour}>
+          <Button type="submit" variant="outline">
+            Take the tour
+          </Button>
+        </form>
+      </section>
       <Link href="/settings/categories" className="text-link justify-self-start">
         Categories, tags and templates
       </Link>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { parseRate } from "@/domain/currency";
+import { nameSchema } from "@/domain/onboarding";
 import { CURRENCY_CODES } from "@/domain/money";
 import { settingsSchema } from "@/domain/settings";
 import { fieldErrors, formValues, type FormState } from "@/lib/forms";
@@ -20,12 +21,26 @@ export async function saveSettings(_: FormState, data: FormData): Promise<FormSt
   return { message: "Saved" };
 }
 
-export async function completeWelcome(state: FormState, data: FormData): Promise<FormState> {
-  const result = await saveSettings(state, data);
-  if (result.errors) return result;
+export async function saveName(_: FormState, data: FormData): Promise<FormState> {
   const { repos } = await requireUser();
-  await repos.settings.finishOnboarding();
+  const parsed = nameSchema.safeParse(data.get("name"));
+  if (!parsed.success) return { errors: { name: parsed.error.issues[0]!.message } };
+  await repos.settings.saveName(parsed.data);
+  revalidatePath("/", "layout");
+  return { message: "Saved" };
+}
+
+export async function restartTour() {
+  const { repos } = await requireUser();
+  await repos.settings.setTourPending(true);
+  revalidatePath("/", "layout");
   redirect("/");
+}
+
+export async function endTour() {
+  const { repos } = await requireUser();
+  await repos.settings.setTourPending(false);
+  revalidatePath("/");
 }
 
 export async function saveRate(_: FormState, data: FormData): Promise<FormState> {

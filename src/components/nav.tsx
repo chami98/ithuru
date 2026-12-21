@@ -74,6 +74,7 @@ function SideLink({ item, path }: { item: Item; path: string }) {
   return (
     <Link
       href={item.href}
+      data-tour={item.href}
       title={item.label}
       aria-current={active ? "page" : undefined}
       className={cn(ROW, active && "bg-accent text-foreground hover:bg-accent before:bg-primary font-semibold before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full")}
@@ -90,6 +91,7 @@ function TabLink({ item, path }: { item: Item; path: string }) {
   return (
     <Link
       href={item.href}
+      data-tour={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-14 flex-col items-center justify-center gap-1 text-xs",
@@ -179,7 +181,7 @@ export function Nav({ user }: { user: { name: string; email: string } }) {
           </li>
         ))}
         <li>
-          <button type="button" onClick={openQuickAdd} className="text-primary flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-semibold">
+          <button type="button" data-tour="add" onClick={openQuickAdd} className="text-primary flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-semibold">
             <span className="bg-primary text-primary-foreground -mt-5 rounded-full p-3 shadow-lg">
               <Plus className="size-6" aria-hidden />
             </span>

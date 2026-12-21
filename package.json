@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:supabase": "tsx scripts/setup-supabase.ts",
+    "db:supabase:migrate": "tsx scripts/migrate-supabase.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts"
   },
   "dependencies": {

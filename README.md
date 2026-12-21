@@ -40,6 +40,8 @@ development database. `docker compose down -v` empties it.
 
 - Press **N** anywhere, or tap **Add**, then type `450 lunch cash`, `salary +85000 bank` or `5000 bank to cash`.
   "cash" and "bank" are the short names you give accounts.
+- **First sign-in** walks through name, currency, payday and starting balances, then a short tour of Home.
+  Progress is saved, and the tour can be taken again from Settings.
 - **Home** shows the total balance across your cash, bank and savings accounts.
 - **Import** takes `.csv` and `.xlsx` (not `.xls`), up to 2000 rows and 2 MB.
 - **Paste a bank message** reads the text in your browser. It was written without real samples from any
@@ -56,8 +58,9 @@ development database. `docker compose down -v` empties it.
 4. Import the repository into Vercel and paste `vercel.env` into its environment variables.
 5. In Firebase, add the Vercel address under Authentication, Settings, Authorized domains.
 
-Run `pnpm db:supabase` again after adding a migration. It also issues a new database password and session
-secret, so update Vercel with the new `vercel.env`.
+After adding a migration, run `pnpm db:supabase:migrate` **before** deploying the code that needs it. It
+changes nothing but the database structure. (`pnpm db:supabase` also issues a new database password and
+session secret, so only use it for first-time setup.)
 
 - Never set `NEXT_PUBLIC_FIREBASE_EMULATOR_URL` in production.
 - A sign-in lasts 14 days; resetting the password does not end sessions that are already open.

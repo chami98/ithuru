@@ -16,6 +16,7 @@ const repos = reposFor(demo.id);
 const settings = await repos.settings.get();
 await repos.settings.save({ baseCurrency: "LKR", timezone: "Asia/Colombo", monthStartDay: 25 });
 await repos.settings.finishOnboarding();
+await repos.settings.setTourPending(false);
 
 const today = todayIn(settings.timezone);
 if ((await repos.accounts.list(today)).length) throw new Error("That person already has accounts; seed an empty one");

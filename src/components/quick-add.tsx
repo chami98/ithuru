@@ -114,6 +114,7 @@ export function QuickAdd({ context, userId }: { context: QuickContext; userId: s
   return (
     <>
       <Button
+        data-tour="add"
         onClick={openQuickAdd}
         size="lg"
         className="fixed right-6 bottom-6 z-20 hidden rounded-full shadow-lg md:inline-flex"

@@ -10,7 +10,7 @@ import { requireUser } from "@/server/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { settings, user } = await requireUser();
-  if (!settings.onboardedAt) redirect("/welcome");
+  if (!settings.onboardedAt) redirect("/onboarding");
   const context = await quickContext();
   return (
     <>

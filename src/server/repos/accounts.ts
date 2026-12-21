@@ -4,6 +4,7 @@ import { v7 as uuidv7 } from "uuid";
 import { accounts, entries, transactions } from "@/db/schema";
 import type { AccountDetails, NewAccount } from "@/domain/accounts";
 import { parseCreditLimit } from "@/domain/accounts";
+import type { Tx } from "@/db/client";
 import { NotFoundError, withUser } from "./context";
 
 export class InvalidCreditLimitError extends Error {}
@@ -12,6 +13,30 @@ function creditLimit(text: string, currency: string): bigint | null {
   const value = parseCreditLimit(text, currency);
   if (value === undefined) throw new InvalidCreditLimitError("Enter an amount like 100000");
   return value;
+}
+
+/** An account and, unless it starts empty, its opening balance. */
+export async function insertAccount(tx: Tx, userId: string, input: NewAccount, today: string) {
+  const id = uuidv7();
+  const limit = creditLimit(input.creditLimit, input.currency);
+  await tx.insert(accounts).values({
+    id,
+    userId,
+    name: input.name,
+    type: input.type,
+    currency: input.currency,
+    includeInSafe: input.includeInSafe,
+    aliases: input.aliases,
+    creditLimitMinor: input.type === "credit_card" ? limit : null,
+    statementDay: input.type === "credit_card" ? input.statementDay : null,
+    dueDay: input.type === "credit_card" || input.type === "loan" ? input.dueDay : null,
+  });
+  if (input.openingMinor !== 0n) {
+    const transactionId = uuidv7();
+    await tx.insert(transactions).values({ id: transactionId, userId, kind: "opening", date: today });
+    await tx.insert(entries).values({ id: uuidv7(), userId, transactionId, accountId: id, amountMinor: input.openingMinor, currency: input.currency });
+  }
+  return id;
 }
 
 export function accountsRepo(userId: string) {
@@ -51,35 +76,7 @@ export function accountsRepo(userId: string) {
     },
 
     async create(input: NewAccount, today: string) {
-      const id = uuidv7();
-      const limit = creditLimit(input.creditLimit, input.currency);
-      await withUser(userId, async (tx) => {
-        await tx.insert(accounts).values({
-          id,
-          userId,
-          name: input.name,
-          type: input.type,
-          currency: input.currency,
-          includeInSafe: input.includeInSafe,
-          aliases: input.aliases,
-          creditLimitMinor: input.type === "credit_card" ? limit : null,
-          statementDay: input.type === "credit_card" ? input.statementDay : null,
-          dueDay: input.type === "credit_card" || input.type === "loan" ? input.dueDay : null,
-        });
-        if (input.openingMinor !== 0n) {
-          const transactionId = uuidv7();
-          await tx.insert(transactions).values({ id: transactionId, userId, kind: "opening", date: today });
-          await tx.insert(entries).values({
-            id: uuidv7(),
-            userId,
-            transactionId,
-            accountId: id,
-            amountMinor: input.openingMinor,
-            currency: input.currency,
-          });
-        }
-      });
-      return id;
+      return withUser(userId, (tx) => insertAccount(tx, userId, input, today));
     },
 
     async update(id: string, input: AccountDetails) {

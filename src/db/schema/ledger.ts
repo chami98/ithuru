@@ -29,6 +29,9 @@ export const userSettings = pgTable(
     timezone: text("timezone").notNull().default("Asia/Colombo"),
     monthStartDay: integer("month_start_day").notNull().default(1),
     onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+    /** Where first-time setup was left. Finished when onboardedAt is set. */
+    onboardingStep: text("onboarding_step").notNull().default("welcome"),
+    tourPending: boolean("tour_pending").notNull().default(false),
   },
   (t) => [check("month_start_day_range", sql`${t.monthStartDay} between 1 and 28`)],
 );

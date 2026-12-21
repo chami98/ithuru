@@ -9,8 +9,14 @@ export async function signUp(page: Page) {
   await page.getByLabel("Email").fill(email());
   await page.getByLabel("Password", { exact: true }).fill("a-long-test-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/welcome/);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByRole("button", { name: "Get started" }).click();
+  await page.getByRole("button", { name: "Continue" }).click(); // name
+  await page.getByRole("button", { name: "Continue" }).click(); // money settings
+  await page.getByRole("button", { name: "Skip for now" }).click(); // accounts
+  await page.getByRole("button", { name: "Continue" }).click(); // features
+  await page.getByRole("button", { name: "Go to Dashboard" }).click();
+  await page.getByRole("button", { name: "Skip tour" }).click();
   await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
 }
 

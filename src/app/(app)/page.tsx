@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CountUp } from "@/components/count-up";
 import { HomeSection } from "@/components/home-section";
 import { PageHeader } from "@/components/page-header";
+import { ProductTour } from "@/components/product-tour";
 import { ProgressBar } from "@/components/progress-bar";
 import { SetupChecklist, type Step } from "@/components/setup-checklist";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,8 @@ export default async function HomePage() {
     return (
       <div className="grid gap-6">
         <PageHeader title="Home" />
-        <section aria-labelledby="balance-title" className="bg-card grid gap-3 rounded-xl border p-5 md:p-6">
+      {settings.tourPending && <ProductTour />}
+        <section data-tour="balance" aria-labelledby="balance-title" className="bg-card grid gap-3 rounded-xl border p-5 md:p-6">
           <h2 id="balance-title" className="text-muted-foreground text-sm font-medium">
             Total available balance
           </h2>
@@ -84,8 +86,9 @@ export default async function HomePage() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Home" />
+      {settings.tourPending && <ProductTour />}
 
-      <section aria-labelledby="balance-title" className="bg-card grid gap-6 rounded-xl border p-5 md:p-6 lg:grid-cols-2">
+      <section data-tour="balance" aria-labelledby="balance-title" className="bg-card grid gap-6 rounded-xl border p-5 md:p-6 lg:grid-cols-2">
         <div className="grid content-start gap-2">
           <h2 id="balance-title" className="text-muted-foreground text-sm font-medium">
             Total available balance
